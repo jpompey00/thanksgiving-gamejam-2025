@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Thanksgiving Gamejam")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+37369ddb1db6f2dad0b192481ae41c5e99045d3f")]
 [assembly: System.Reflection.AssemblyProductAttribute("Thanksgiving Gamejam")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Thanksgiving Gamejam")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
