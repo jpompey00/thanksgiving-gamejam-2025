@@ -3,20 +3,21 @@ using System;
 
 public class Crosshair : Node2D
 {
-    // Declare member variables here. Examples:
-    // private int a = 2;
-    // private string b = "text";
+
+
     RichTextLabel rtl;
 
+    Vector2 areaSize;
     // Called when the node enters the scene tree for the first time.
     public override void _Ready()
     {
+        //Will need to be changed to the actual play area when that's set up
+        areaSize = GetViewportRect().Size / 2f;
+        
         rtl = GetNode<RichTextLabel>("RichTextLabel");
-        // Input.WarpMousePosition(new Vector2(0, 0));
-        //InputEventMouseMotion.rela
         Input.MouseMode = Input.MouseModeEnum.Captured;
-        // Input.MouseMode = Input.MouseModeEnum.ConfinedHidden;
-        Position = GetViewportRect().Size / 2f;
+        
+        Position = areaSize;
     }
 
 
@@ -26,9 +27,10 @@ public class Crosshair : Node2D
         {
             // Move crosshair using *relative* mouse motion
             Position += motion.Relative;
-            //* Sensitivity;
+            
 
             // Clamp inside viewport
+            //todo: this will need to be changed to the actual game view when thats done
             Vector2 size = GetViewportRect().Size;
             // GD.Print(size);
 
