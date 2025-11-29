@@ -4,15 +4,18 @@ using System;
 public class GameManager : Node
 {
 
-    Head enemyHead;
-    Crosshair crosshair;
-    Boolean crosshairOnEnemy;
-    Player player;
+    public Head enemyHead;
+    public Crosshair crosshair;
+    public Boolean crosshairOnEnemy;
+    public Player player;
 
     UI ui;
 
     [Signal]
     public delegate void lowerEnemyHp();
+
+    [Signal]
+    public delegate void playerHit(float damage);
 
     // Called when the node enters the scene tree for the first time.
     public override void _Ready()
@@ -53,6 +56,14 @@ public class GameManager : Node
         {
             GD.Print("***********Enemy Missed***********");
         }
+    }
+
+    //will need to add damage numbers n stuff
+    public void playerDamaged(float damage)
+    {
+        // GD.Print("GAme manager playerDamagedCalled");
+        EmitSignal(nameof(playerHit), damage);
+        
     }
 
 

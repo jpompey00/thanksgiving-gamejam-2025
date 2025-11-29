@@ -42,18 +42,22 @@ public class Enemy : Node2D
 	Vector2 playAreaPos;
 	Vector2 playerZonePos;
 
+	PackedScene fireballPackedScene;
+	
+
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
 		// health = 100f;
-
+		fireballPackedScene = GD.Load<PackedScene>("res://Scenes/Fireball.tscn");
 		if (GetNode<GameManager>("../Game Manager") != null)
 		{
 			gameManager = GetNode<GameManager>("../Game Manager");
 			gameManager.Connect("lowerEnemyHp", this, nameof(lowerEnemyHpHandler));
 		}
 
-		if (GetTree().Root.GetNode<Node2D>("Main Scene").GetNode<CanvasLayer>("CanvasLayer").GetNode<UI>("UI") != null)
+		if (GetTree().Root.GetNode<Node2D>("Main Scene") != null && 
+			GetTree().Root.GetNode<Node2D>("Main Scene").GetNode<CanvasLayer>("CanvasLayer").GetNode<UI>("UI") != null)
 		{
 			ui = GetTree().Root.GetNode<Node2D>("Main Scene").GetNode<CanvasLayer>("CanvasLayer").GetNode<UI>("UI");
 			GD.Print(ui.gameSectionSize);
@@ -122,6 +126,8 @@ public class Enemy : Node2D
 		healthBar.Value = health;
 		if (!isRandomPointOnCooldown)
 		{
+			shootProjectile();
+
 			//   GD.Print($"Random coordinates: ({}, {)");
 			// randomPoint = new Vector2(rng.RandfRange(playAreaPos.x, playAreaSize.x), rng.RandfRange(playAreaPos.y, playAreaSize.y));
 			randomPoint = new Vector2( rng.RandfRange(playAreaPos.x, playAreaPos.x + playAreaSize.x), rng.RandfRange(playAreaPos.y, playerZonePos.y) );
@@ -165,6 +171,23 @@ public class Enemy : Node2D
 	4. Should be a cooldown period between projectile shots
 	5. Player interacting with the shot should lead to damage
 	*/
+
+	public void shootProjectile()
+    {	//player location
+        // Vector2 testPoint = new Vector2(500,500);
+		Vector2 targetPoint = gameManager != null ? gameManager.player.GlobalPosition : new Vector2 (500,500);
+
+		//fired from head
+		Fireball fireball = fireballPackedScene.Instance<Fireball>();
+		fireball.target = targetPoint;
+		fireball.Scale = new Vector2(2,2);
+		fireball.Position = head.GlobalPosition;
+		fireball.Connect("playerHit", gameManager, "playerDamaged");
+		GetTree().CurrentScene.AddChild(fireball);
+
+		//approach player location - handled from the fireball script
+		// fireball.GlobalPosition.LinearInterpolate(testPoint, 100f);
+    }
 
 	//todo: #3 understand this more, gen by AI
 	private Vector2 GetPointAlongTrail(float targetDistance)

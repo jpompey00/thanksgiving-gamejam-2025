@@ -46,7 +46,7 @@ size_flags_stretch_ratio = 1.5
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-margin_top = -82.0
+margin_top = -139.0
 
 [node name="Background2" type="Panel" parent="HBoxContainer"]
 margin_left = 733.0

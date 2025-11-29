@@ -9,6 +9,8 @@ public class Player : KinematicBody2D
 	float speed = 250f;
 
 
+
+
 	float minX;
 	float maxX;
 	float minY;
@@ -20,9 +22,12 @@ public class Player : KinematicBody2D
 			ui = GetTree().Root.GetNode<Node2D>("Main Scene").GetNode<CanvasLayer>("CanvasLayer").GetNode<UI>("UI");
 			// GD.Print(ui);
 		}
+		if (GetTree().Root.GetNode<Node2D>("Main Scene").GetNode<GameManager>("Game Manager") != null)
+		{
+			GetTree().Root.GetNode<Node2D>("Main Scene").GetNode<GameManager>("Game Manager").Connect("playerHit", this, nameof(playerHit));
+		}
 		//Will need to be changed to the actual play area when that's set up
 		areaSize = (ui != null) ? ui.gameSectionSize / 2f : GetViewportRect().Size / 2f;
-
 
 
 
@@ -65,5 +70,11 @@ public class Player : KinematicBody2D
 			Mathf.Clamp(Position.y, minY, maxY)
 		);
 	}
+
+	public void playerHit(float damage)
+    {
+        GD.Print("hit for " + damage);
+		health -= damage;
+    }
 
 }
