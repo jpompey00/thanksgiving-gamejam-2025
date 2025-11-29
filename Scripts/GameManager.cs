@@ -8,6 +8,8 @@ public class GameManager : Node
     Crosshair crosshair;
     Boolean crosshairOnEnemy;
 
+    UI ui;
+
     [Signal] 
     public delegate void lowerEnemyHp();
 

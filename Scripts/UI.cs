@@ -6,6 +6,8 @@ public class UI : Control
     public VBoxContainer upgradesVBox;
     public Control gameSection;
     public VBoxContainer infoVboxContainer;
+
+    public Vector2 gameSectionSize;
     // Declare member variables here. Examples:
     // private int a = 2;
     // private string b = "text";
@@ -17,7 +19,7 @@ public class UI : Control
         upgradesVBox = hBoxContainer.GetNode<Panel>("Background").GetNode<VBoxContainer>("UpgradesVbox");
         gameSection = hBoxContainer.GetNode<Control>("Game Section");
         infoVboxContainer = hBoxContainer.GetNode<Panel>("Background2").GetNode<VBoxContainer>("InfoVbox");
-
+        gameSectionSize = gameSection.RectSize;
         // GD.Print(gameSection.RectSize);
     }
 
