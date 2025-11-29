@@ -4,10 +4,13 @@ using System;
 public class GameManager : Node
 {
 
+    public Enemy enemy;
     public Head enemyHead;
     public Crosshair crosshair;
     public Boolean crosshairOnEnemy;
     public Player player;
+
+    Boolean playerLost = false;
 
     UI ui;
 
@@ -20,7 +23,7 @@ public class GameManager : Node
     // Called when the node enters the scene tree for the first time.
     public override void _Ready()
     {
-        Enemy enemy = GetNode<Enemy>("../Enemy");
+        enemy = GetNode<Enemy>("../Enemy");
         crosshair = GetNode<Crosshair>("../Crosshair");
         enemyHead = (Head)enemy.GetChild(0);
         ui = GetTree().Root.GetNode<Node2D>("Main Scene").GetNode<CanvasLayer>("CanvasLayer").GetNode<UI>("UI");
@@ -76,6 +79,14 @@ public class GameManager : Node
             // GD.Print("ui not null in GM");
         }
 
+
+        if(player.health <= 0 && !playerLost)
+        {
+            playerLost = true;
+            GD.Print("*****Player Loses*******");
+            enemy.SetProcess(false);
+            player.SetProcess(false);
+        }
 
     }
 }
