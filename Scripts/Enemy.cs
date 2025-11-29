@@ -156,6 +156,16 @@ public class Enemy : Node2D
 
 	}
 
+
+	/*
+	Create logic to shoot projectile at player
+	1. Projectile needs to snapshot players location
+	2. Projectile needs to be fired from the Head
+	3. Projectile should go to player at varied speed
+	4. Should be a cooldown period between projectile shots
+	5. Player interacting with the shot should lead to damage
+	*/
+
 	//todo: #3 understand this more, gen by AI
 	private Vector2 GetPointAlongTrail(float targetDistance)
 	{
@@ -189,7 +199,6 @@ public class Enemy : Node2D
 			SetProcess(false);
 		}
 	}
-
 
 	//Signal Handlers
 	public void onRandomPointTimerTimeout()
