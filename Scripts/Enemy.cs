@@ -36,6 +36,12 @@ public class Enemy : Node2D
 	[Export]
 	float lerpWeight = 0.85f;
 
+
+	UI ui;
+	Vector2 playAreaSize;
+	Vector2 playAreaPos;
+	Vector2 playerZonePos;
+
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
@@ -47,6 +53,12 @@ public class Enemy : Node2D
 			gameManager.Connect("lowerEnemyHp", this, nameof(lowerEnemyHpHandler));
 		}
 
+		if (GetTree().Root.GetNode<Node2D>("Main Scene").GetNode<CanvasLayer>("CanvasLayer").GetNode<UI>("UI") != null)
+		{
+			ui = GetTree().Root.GetNode<Node2D>("Main Scene").GetNode<CanvasLayer>("CanvasLayer").GetNode<UI>("UI");
+			GD.Print(ui.gameSectionSize);
+		}
+
 		healthBar = GetChild(0).GetNode<ProgressBar>("HealthBar");
 
 
@@ -54,7 +66,7 @@ public class Enemy : Node2D
 
 		//todo: #1 Will need to change
 		size = GetViewportRect().Size;
-		GD.Print(size);
+		// GD.Print("Size " + size);
 
 
 		Godot.Collections.Array arr = head.GetNode<Node2D>("Segments").GetChildren();
@@ -69,7 +81,22 @@ public class Enemy : Node2D
 			}
 		}
 
-		randomPoint = new Vector2(rng.RandfRange(0, size.x), rng.RandfRange(0, size.y));
+		playAreaSize = (ui != null) ? ui.gameSectionSize : size;
+
+		// GD.Print($"Play Area Size: {playAreaSize}");
+		playAreaPos = (ui != null) ? (size - playAreaSize) / 2f : Vector2.Zero;
+		// GD.Print(playAreaPos);
+		// playerZonePos = (ui != null) ? (size - ui.playerAreaSize) / 2f : Vector2.Zero;
+
+		playerZonePos = (ui != null) ? new Vector2( playAreaPos.x, playAreaPos.y + (playAreaSize.y - ui.playerAreaSize.y)): Vector2.Zero;
+
+
+
+		// randomPoint = new Vector2(rng.RandfRange(playAreaPos.x, playAreaSize.x), rng.RandfRange(playAreaPos.y, playAreaSize.y));
+		randomPoint = new Vector2( rng.RandfRange(playAreaPos.x, playAreaPos.x + playAreaSize.x), rng.RandfRange(playAreaPos.y, playerZonePos.y) );
+		// randomPoint = new Vector2( rng.RandfRange(playAreaPos.x, playAreaPos.x + playAreaSize.x), rng.RandfRange(playAreaPos.y, playAreaPos.y + playAreaSize.y) );
+		// randomPoint = new Vector2(rng.RandfRange(0, size.x), rng.RandfRange(0, size.y));
+		// GD.Print("Random Point: " + randomPoint);
 		randomPointTimer.Connect("timeout", this, nameof(onRandomPointTimerTimeout));
 		AddChild(randomPointTimer);
 		randomPointTimer.Start(randomPointTime);
@@ -77,6 +104,10 @@ public class Enemy : Node2D
 		AddChild(invincibilityTimer);
 		invincibilityTimer.Connect("timeout", this, nameof(onInivncibilityTimerTimeout));
 		invincibilityTimer.WaitTime = invincibilityCooldownTime;
+
+		// GD.Print("Enemy response: ");
+		// GD.Print(playAreaSize);
+		// GD.PrintRaw(playAreaPos);
 	}
 
 
@@ -92,9 +123,15 @@ public class Enemy : Node2D
 		if (!isRandomPointOnCooldown)
 		{
 			//   GD.Print($"Random coordinates: ({}, {)");
-			randomPoint = new Vector2(rng.RandfRange(0, size.x), rng.RandfRange(0, size.y));
+			// randomPoint = new Vector2(rng.RandfRange(playAreaPos.x, playAreaSize.x), rng.RandfRange(playAreaPos.y, playAreaSize.y));
+			randomPoint = new Vector2( rng.RandfRange(playAreaPos.x, playAreaPos.x + playAreaSize.x), rng.RandfRange(playAreaPos.y, playerZonePos.y) );
+			// randomPoint = new Vector2( rng.RandfRange(playAreaPos.x, playAreaPos.x + playAreaSize.x), rng.RandfRange(playAreaPos.y, playAreaPos.y + playAreaSize.y) );
+			// randomPoint = new Vector2(rng.RandfRange(0, size.x), rng.RandfRange(0, size.y));
 			isRandomPointOnCooldown = true;
 			randomPointTimer.Start(1);
+			
+			GD.Print($"Clamps: minX {playAreaPos.x}, max X{playAreaPos.x + playAreaSize.x} | minY: {playAreaPos.y}, maxY{playerZonePos.y}");
+			
 		}
 
 
@@ -182,14 +219,14 @@ public class Enemy : Node2D
 		//add blinking animation
 		//
 	}
-	
+
 	//todo: learn this
 	float blinkTime = 0f;
 	public void invincibilityBlink(float delta)
 	{
 		if (isInvincible)
 		{
-			
+
 			blinkTime += delta;
 
 			// Blink every 0.1 seconds
