@@ -11,13 +11,14 @@ config_version=4
 [application]
 
 config/name="Thanksgiving Gamejam"
-run/main_scene="res://Scenes/TestEnv.tscn"
+run/main_scene="res://Scenes/Main Scene.tscn"
 config/icon="res://icon.png"
 
 [global]
 
 input=false
 editor=false
+"Main Scene"=false
 
 [gui]
 
