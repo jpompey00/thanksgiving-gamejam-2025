@@ -9,6 +9,7 @@ public class Crosshair : Node2D
     Vector2 areaSize;
     UI ui;
 
+    bool isLocked = false;
     // Vector2 size;
 
     [Signal]
@@ -26,8 +27,11 @@ public class Crosshair : Node2D
         //Will need to be changed to the actual play area when that's set up
         areaSize = (ui != null) ? ui.gameSectionSize / 2f : GetViewportRect().Size / 2f;
 
+
         rtl = GetNode<RichTextLabel>("RichTextLabel");
-        Input.MouseMode = Input.MouseModeEnum.Captured;
+        // Input.MouseMode = Input.MouseModeEnum.Captured;
+        // Input.SetCustomMouseCursor(null);
+        // Input.MouseMode = Input.MouseModeEnum.ConfinedHidden;
 
         Position = areaSize;
     }
@@ -35,6 +39,13 @@ public class Crosshair : Node2D
 
     public override void _Input(InputEvent @event)
     {
+        if (@event is InputEventMouseButton mb && mb.IsPressed() && !isLocked)
+        {
+            // Request pointer lock (will hide cursor and give relative motion)
+            Input.MouseMode = Input.MouseModeEnum.Captured;
+            isLocked = true;
+            //todo: check for the input mode, if the player loses focus, then pause the game
+        }
         if (@event is InputEventMouseMotion motion)
         {
             // Move crosshair using *relative* mouse motion
@@ -45,7 +56,7 @@ public class Crosshair : Node2D
             // Determine play area
             Vector2 viewportSize = GetViewportRect().Size;
 
-            Vector2 playAreaSize = (ui != null) ? ui.gameSectionSize: viewportSize;
+            Vector2 playAreaSize = (ui != null) ? ui.gameSectionSize : viewportSize;
 
             Vector2 playAreaPos = (ui != null) ? (viewportSize - playAreaSize) / 2f : Vector2.Zero;
 
