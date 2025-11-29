@@ -9,6 +9,8 @@ public class UI : Control
     public Control playerArea;
     public Vector2 gameSectionSize;
     public Vector2 playerAreaSize;
+
+    public ProgressBar playerHealth;
     // Declare member variables here. Examples:
     // private int a = 2;
     // private string b = "text";
@@ -21,8 +23,10 @@ public class UI : Control
         gameSection = hBoxContainer.GetNode<Control>("Game Section");
         infoVboxContainer = hBoxContainer.GetNode<Panel>("Background2").GetNode<VBoxContainer>("InfoVbox");
         playerArea = gameSection.GetNode<Control>("PlayerArea");
+        playerHealth = infoVboxContainer.GetNode<HBoxContainer>("ITopRow").GetNode<VBoxContainer>("VBoxContainer").GetNode<ProgressBar>("PlayerHealth");
         gameSectionSize = gameSection.RectSize;
         playerAreaSize = playerArea.RectSize;
+        
         // GD.Print(gameSection.RectSize);
     }
 

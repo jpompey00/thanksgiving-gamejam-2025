@@ -5,6 +5,7 @@ public class Player : KinematicBody2D
 {
 	UI ui;
 	Vector2 areaSize;
+	public float health = 100;
 
 	public override void _Ready()
 	{

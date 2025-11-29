@@ -7,10 +7,11 @@ public class GameManager : Node
     Head enemyHead;
     Crosshair crosshair;
     Boolean crosshairOnEnemy;
+    Player player;
 
     UI ui;
 
-    [Signal] 
+    [Signal]
     public delegate void lowerEnemyHp();
 
     // Called when the node enters the scene tree for the first time.
@@ -19,6 +20,8 @@ public class GameManager : Node
         Enemy enemy = GetNode<Enemy>("../Enemy");
         crosshair = GetNode<Crosshair>("../Crosshair");
         enemyHead = (Head)enemy.GetChild(0);
+        ui = GetTree().Root.GetNode<Node2D>("Main Scene").GetNode<CanvasLayer>("CanvasLayer").GetNode<UI>("UI");
+        player = GetTree().Root.GetNode<Node2D>("Main Scene").GetNode<Player>("Player");
 
         // GD.Print(enemyHead.test());
         enemyHead.Connect("crosshairOnEnemy", this, nameof(crosshairOnEnemyHandler));
@@ -53,9 +56,15 @@ public class GameManager : Node
     }
 
 
-//  // Called every frame. 'delta' is the elapsed time since the previous frame.
-//  public override void _Process(float delta)
-//  {
-//      
-//  }
+    // Called every frame. 'delta' is the elapsed time since the previous frame.
+    public override void _Process(float delta)
+    {
+        if (ui != null)
+        {
+            ui.playerHealth.Value = player.health;
+            // GD.Print("ui not null in GM");
+        }
+
+
+    }
 }
