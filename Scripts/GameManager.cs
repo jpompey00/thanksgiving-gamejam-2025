@@ -9,21 +9,34 @@ public class GameManager : Node
     public Crosshair crosshair;
     public Boolean crosshairOnEnemy;
     public Player player;
+    UI ui;
+    //needs to come from the player
+    public float playerDamage = 2000f;
 
     Boolean playerLost = false;
 
-    UI ui;
+    
+
+    PackedScene enemyPackedScene;
+    Timer enemySpawnTimer = new Timer();
+
 
     [Signal]
-    public delegate void lowerEnemyHp();
+    public delegate void lowerEnemyHp(float damage);
 
     [Signal]
     public delegate void playerHit(float damage);
 
+
     // Called when the node enters the scene tree for the first time.
     public override void _Ready()
     {
+        AddChild(enemySpawnTimer);
+        enemySpawnTimer.Connect("timeout", this, nameof(onEnemySpawnTimerTimeout));
+        enemyPackedScene = GD.Load<PackedScene>("res://Scenes/Enemy.tscn");
+
         enemy = GetNode<Enemy>("../Enemy");
+        enemy.Connect("enemyDead", this, nameof(enemyDefeated));
         crosshair = GetNode<Crosshair>("../Crosshair");
         enemyHead = (Head)enemy.GetChild(0);
         ui = GetTree().Root.GetNode<Node2D>("Main Scene").GetNode<CanvasLayer>("CanvasLayer").GetNode<UI>("UI");
@@ -53,7 +66,7 @@ public class GameManager : Node
         if (crosshairOnEnemy)
         {
             GD.Print("********Enemy Hit!***********");
-            EmitSignal("lowerEnemyHp");
+            EmitSignal("lowerEnemyHp", playerDamage);
         }
         else
         {
@@ -66,7 +79,35 @@ public class GameManager : Node
     {
         // GD.Print("GAme manager playerDamagedCalled");
         EmitSignal(nameof(playerHit), damage);
-        
+
+    }
+
+    public void enemyDefeated()
+    {
+        GD.Print("enemy defeated method called");
+        enemySpawnTimer.Start(2f);
+    }
+
+    public void spawnEnemy()
+    {
+        GD.Print("enemy spawn");
+        Enemy enemy = enemyPackedScene.Instance<Enemy>();
+        enemy.instantiationParams();
+        enemy.Position = new Vector2(510, 130);
+        enemyHead = (Head)enemy.GetChild(0);
+        enemy.Connect("enemyDead", this, nameof(enemyDefeated));
+        enemyHead.Connect("crosshairOnEnemy", this, nameof(crosshairOnEnemyHandler));
+        enemyHead.Connect("crosshairNotOnEnemy", this, nameof(crosshairNotOnEnemyHandler));
+
+
+        GetTree().Root.GetNode<Node2D>("Main Scene").AddChild(enemy);
+    }
+
+    public void onEnemySpawnTimerTimeout()
+    {
+        //spawn enemy
+        spawnEnemy();
+        enemySpawnTimer.Stop();
     }
 
 
@@ -80,7 +121,7 @@ public class GameManager : Node
         }
 
 
-        if(player.health <= 0 && !playerLost)
+        if (player.health <= 0 && !playerLost)
         {
             playerLost = true;
             GD.Print("*****Player Loses*******");

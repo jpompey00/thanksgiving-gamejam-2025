@@ -6,71 +6,109 @@ using System.Collections.Generic;
 
 public class Enemy : Node2D
 {
+	//paramers set on instantiation, make a function
+	int numOfSegments = 5;
+	// [Export]
+	// float lerpWeight = 0.85f; //higher the number the faster it moves
+	float lerpWeight;
+	float[] lerpRange = { 0.35f, 1f };
+	public float health = 100f;
+	float randomPointTime = 2;
+	int shootingStyle = 3;
+	float damage = 10f;
+
+	//set paramters for range for lerpWeight
+	//set parameter for shooting style w/ fireball
+	//1 - moveTo | 2 - Lerp | 3 - Random
+
+
 	//Game Manager
 	GameManager gameManager;
-
 	ProgressBar healthBar;
 	//stats
-	public float health = 100f;
-
-
-	//these are going to change to their own objects with their own scripts
-	List<Sprite> listOfSegments = new List<Sprite>();
 	Head head;
-
-	List<Vector2> trail = new List<Vector2>();
-	RandomNumberGenerator rng = new RandomNumberGenerator();
-	//todo: #1 change this to the actual viewport after UI is setup
+	//play area size i think
 	Vector2 size;
-	Timer randomPointTimer = new Timer();
-	float randomPointTime = 2;
-	Boolean isRandomPointOnCooldown = true;
 	Vector2 randomPoint;
-
-	Timer invincibilityTimer = new Timer();
-	float invincibilityCooldownTime = 1.5f;
-	[Export]
-	Boolean isInvincible = false;
-
-
-	[Export]
-	float lerpWeight = 0.85f;
-
-
 	UI ui;
 	Vector2 playAreaSize;
 	Vector2 playAreaPos;
 	Vector2 playerZonePos;
 
 	PackedScene fireballPackedScene;
-	
+	PackedScene segmentPackedScene;
+
+	//these are going to change to their own objects with their own scripts
+	List<Sprite> listOfSegments = new List<Sprite>();
+	List<Vector2> trail = new List<Vector2>();
+	RandomNumberGenerator rng = new RandomNumberGenerator();
+
+	//movement timer
+	Timer randomPointTimer = new Timer();
+	Boolean isRandomPointOnCooldown = true;
+
+	//invincibility timer
+	Timer invincibilityTimer = new Timer();
+	float invincibilityCooldownTime = 1.5f;
+
+	[Export]
+	Boolean isInvincible = false;
+	[Signal]
+	public delegate void enemyDead();
+
+
+	public void instantiationParams(
+		int segments = 5,
+		float[] lerpRange = null,
+		float health = 100f,
+		float movementInterval = 2,
+		int shootingStyle = 1,
+		int damageAmount = 10)
+	{
+		this.numOfSegments = segments;
+		if (lerpRange != null)
+		{
+			this.lerpRange = new float[] { 0.56f, 0.85f };
+		}
+		this.health = health;
+		this.randomPointTime = movementInterval;
+		this.shootingStyle = shootingStyle;
+		this.damage = damageAmount;
+	}
 
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
+
 		// health = 100f;
 		fireballPackedScene = GD.Load<PackedScene>("res://Scenes/Fireball.tscn");
+		segmentPackedScene = GD.Load<PackedScene>("res://Scenes/Segment.tscn");
+		head = GetNode<Head>("Head");
+		healthBar = head.GetNode<ProgressBar>("HealthBar");
+
+
 		if (GetNode<GameManager>("../Game Manager") != null)
 		{
 			gameManager = GetNode<GameManager>("../Game Manager");
 			gameManager.Connect("lowerEnemyHp", this, nameof(lowerEnemyHpHandler));
 		}
 
-		if (GetTree().Root.GetNode<Node2D>("Main Scene") != null && 
+		if (GetTree().Root.GetNode<Node2D>("Main Scene") != null &&
 			GetTree().Root.GetNode<Node2D>("Main Scene").GetNode<CanvasLayer>("CanvasLayer").GetNode<UI>("UI") != null)
 		{
 			ui = GetTree().Root.GetNode<Node2D>("Main Scene").GetNode<CanvasLayer>("CanvasLayer").GetNode<UI>("UI");
 			GD.Print(ui.gameSectionSize);
 		}
 
-		healthBar = GetChild(0).GetNode<ProgressBar>("HealthBar");
 
 
-		head = GetNode<Head>("Head");
+
 
 		//todo: #1 Will need to change
 		size = GetViewportRect().Size;
 		// GD.Print("Size " + size);
+		//spawn segments
+		spawnSegments();
 
 
 		Godot.Collections.Array arr = head.GetNode<Node2D>("Segments").GetChildren();
@@ -92,15 +130,12 @@ public class Enemy : Node2D
 		// GD.Print(playAreaPos);
 		// playerZonePos = (ui != null) ? (size - ui.playerAreaSize) / 2f : Vector2.Zero;
 
-		playerZonePos = (ui != null) ? new Vector2( playAreaPos.x, playAreaPos.y + (playAreaSize.y - ui.playerAreaSize.y)): Vector2.Zero;
+		playerZonePos = (ui != null) ? new Vector2(playAreaPos.x, playAreaPos.y + (playAreaSize.y - ui.playerAreaSize.y)) : Vector2.Zero;
 
 
 
-		// randomPoint = new Vector2(rng.RandfRange(playAreaPos.x, playAreaSize.x), rng.RandfRange(playAreaPos.y, playAreaSize.y));
-		randomPoint = new Vector2( rng.RandfRange(playAreaPos.x, playAreaPos.x + playAreaSize.x), rng.RandfRange(playAreaPos.y, playerZonePos.y) );
-		// randomPoint = new Vector2( rng.RandfRange(playAreaPos.x, playAreaPos.x + playAreaSize.x), rng.RandfRange(playAreaPos.y, playAreaPos.y + playAreaSize.y) );
-		// randomPoint = new Vector2(rng.RandfRange(0, size.x), rng.RandfRange(0, size.y));
-		// GD.Print("Random Point: " + randomPoint);
+		
+		randomPoint = new Vector2(rng.RandfRange(playAreaPos.x, playAreaPos.x + playAreaSize.x), rng.RandfRange(playAreaPos.y, playerZonePos.y));
 		randomPointTimer.Connect("timeout", this, nameof(onRandomPointTimerTimeout));
 		AddChild(randomPointTimer);
 		randomPointTimer.Start(randomPointTime);
@@ -109,15 +144,13 @@ public class Enemy : Node2D
 		invincibilityTimer.Connect("timeout", this, nameof(onInivncibilityTimerTimeout));
 		invincibilityTimer.WaitTime = invincibilityCooldownTime;
 
-		// GD.Print("Enemy response: ");
-		// GD.Print(playAreaSize);
-		// GD.PrintRaw(playAreaPos);
 	}
 
 
 	//  // Called every frame. 'delta' is the elapsed time since the previous frame.
 	public override void _Process(float delta)
 	{
+		// GD.Print($"Random val: {(int)Math.Round(rng.Randf())}");
 		checkHealth();
 
 		invincibilityBlink(delta);
@@ -127,24 +160,17 @@ public class Enemy : Node2D
 		if (!isRandomPointOnCooldown)
 		{
 			shootProjectile();
-
-			//   GD.Print($"Random coordinates: ({}, {)");
-			// randomPoint = new Vector2(rng.RandfRange(playAreaPos.x, playAreaSize.x), rng.RandfRange(playAreaPos.y, playAreaSize.y));
-			randomPoint = new Vector2( rng.RandfRange(playAreaPos.x, playAreaPos.x + playAreaSize.x), rng.RandfRange(playAreaPos.y, playerZonePos.y) );
-			// randomPoint = new Vector2( rng.RandfRange(playAreaPos.x, playAreaPos.x + playAreaSize.x), rng.RandfRange(playAreaPos.y, playAreaPos.y + playAreaSize.y) );
-			// randomPoint = new Vector2(rng.RandfRange(0, size.x), rng.RandfRange(0, size.y));
+			randomPoint = new Vector2(rng.RandfRange(playAreaPos.x, playAreaPos.x + playAreaSize.x), rng.RandfRange(playAreaPos.y, playerZonePos.y));
 			isRandomPointOnCooldown = true;
 			randomPointTimer.Start(1);
-			
-			GD.Print($"Clamps: minX {playAreaPos.x}, max X{playAreaPos.x + playAreaSize.x} | minY: {playAreaPos.y}, maxY{playerZonePos.y}");
-			
+
+			// GD.Print($"Clamps: minX {playAreaPos.x}, max X{playAreaPos.x + playAreaSize.x} | minY: {playAreaPos.y}, maxY{playerZonePos.y}");
 		}
 
-
+		lerpWeight = rng.RandfRange(lerpRange[0], lerpRange[1]);
 		head.GlobalPosition = head.GlobalPosition.LinearInterpolate(randomPoint, lerpWeight * delta);
 
-		//thinking i will need to clear the trail as the random position changes.
-		//update: seems like I wont 
+
 		trail.Insert(0, head.GlobalPosition);
 
 		listOfSegments[0].Position = listOfSegments[0].Position.LinearInterpolate(head.Position, 0.1f);
@@ -163,31 +189,46 @@ public class Enemy : Node2D
 	}
 
 
-	/*
-	Create logic to shoot projectile at player
-	1. Projectile needs to snapshot players location
-	2. Projectile needs to be fired from the Head
-	3. Projectile should go to player at varied speed
-	4. Should be a cooldown period between projectile shots
-	5. Player interacting with the shot should lead to damage
-	*/
+
+	public void spawnSegments()
+	{
+		int zIndex = this.ZIndex - 1;
+		//lower each iteration;
+		Vector2 size = head.Scale;
+		Node2D segmentContainer = head.GetNode<Node2D>("Segments");
+		for (int i = 0; i < numOfSegments; i++)
+		{
+			Node2D segment = segmentPackedScene.Instance<Node2D>();
+			segment.ZIndex = zIndex;
+			size *= 0.9f;
+			segment.Scale = size;
+			zIndex -= 1;
+			segmentContainer.AddChild(segment);
+
+		}
+	}
 
 	public void shootProjectile()
-    {	//player location
-        // Vector2 testPoint = new Vector2(500,500);
-		Vector2 targetPoint = gameManager != null ? gameManager.player.GlobalPosition : new Vector2 (500,500);
+	{   //player location
+		// Vector2 testPoint = new Vector2(500,500);
+		Vector2 targetPoint = gameManager != null ? gameManager.player.GlobalPosition : new Vector2(500, 500);
 
 		//fired from head
 		Fireball fireball = fireballPackedScene.Instance<Fireball>();
-		fireball.target = targetPoint;
-		fireball.Scale = new Vector2(2,2);
 		fireball.Position = head.GlobalPosition;
-		fireball.Connect("playerHit", gameManager, "playerDamaged");
+
+		//todo: have these edited and changing
+		fireball.Scale = new Vector2(2, 2);
+		float projectileLerpWeight = 0.01f;
+		float projectileSpeed = 10f;
+		fireball.instantiationParams(projectileLerpWeight, projectileSpeed, damage, shootingStyle, targetPoint);
+
+		if (gameManager != null) fireball.Connect("playerHit", gameManager, "playerDamaged");
 		GetTree().CurrentScene.AddChild(fireball);
 
 		//approach player location - handled from the fireball script
 		// fireball.GlobalPosition.LinearInterpolate(testPoint, 100f);
-    }
+	}
 
 	//todo: #3 understand this more, gen by AI
 	private Vector2 GetPointAlongTrail(float targetDistance)
@@ -213,13 +254,17 @@ public class Enemy : Node2D
 		return trail[trail.Count - 1];
 	}
 
-
 	public void checkHealth()
 	{
 		if (health <= 0)
 		{
 			GD.Print("Enemy dead");
+			//enemy process stops
 			SetProcess(false);
+			//death animation plays
+			//explodes w/ alot of explosions like metal slug
+			EmitSignal(nameof(enemyDead));
+			QueueFree();
 		}
 	}
 
@@ -237,13 +282,13 @@ public class Enemy : Node2D
 		invincibilityTimer.Stop();
 		isInvincible = false;
 	}
-	public void lowerEnemyHpHandler()
+	public void lowerEnemyHpHandler(float damage)
 	{
 		if (!isInvincible)
 		{
 			isInvincible = true;
 			invincibilityTimer.Start();
-			GD.Print($"Damaged for {10}, Current health {health -= 10}");
+			GD.Print($"Damaged for {damage}, Current health {health -= damage}");
 
 		}
 
@@ -278,5 +323,7 @@ public class Enemy : Node2D
 			Modulate = new Color(1, 1, 1, 1);
 		}
 	}
+
+
 
 }

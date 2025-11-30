@@ -1,7 +1,6 @@
-[gd_scene load_steps=6 format=2]
+[gd_scene load_steps=5 format=2]
 
 [ext_resource path="res://Scripts/Enemy.cs" type="Script" id=1]
-[ext_resource path="res://Assets/Placeholder/segment.png" type="Texture" id=2]
 [ext_resource path="res://Assets/Placeholder/head.png" type="Texture" id=3]
 [ext_resource path="res://Scripts/Head.cs" type="Script" id=4]
 
@@ -10,6 +9,7 @@ extents = Vector2( 25, 23 )
 
 [node name="Enemy" type="Node2D"]
 position = Vector2( 129, 144 )
+scale = Vector2( 1.8, 1.8 )
 script = ExtResource( 1 )
 
 [node name="Head" type="Sprite" parent="."]
@@ -22,18 +22,6 @@ script = ExtResource( 4 )
 shape = SubResource( 1 )
 
 [node name="Segments" type="Node2D" parent="Head"]
-
-[node name="Segment0" type="Sprite" parent="Head/Segments"]
-z_index = -2
-texture = ExtResource( 2 )
-
-[node name="Segment1" type="Sprite" parent="Head/Segments"]
-z_index = -3
-texture = ExtResource( 2 )
-
-[node name="Segment2" type="Sprite" parent="Head/Segments"]
-z_index = -4
-texture = ExtResource( 2 )
 
 [node name="HealthBar" type="ProgressBar" parent="Head"]
 margin_left = -46.0

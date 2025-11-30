@@ -3,17 +3,33 @@ using System;
 
 public class Fireball : Node2D
 {
-    GameManager gameManager;
-    public Vector2 target {get;set;}
-    //controls how fast it will approach the object, test around with this
+
+    //values will need to change
+    //need init function
     float lerpWeight = 0.01f;
     float speed = 10f;
-    float damage = 10;
-    Vector2 targetYMod;
-    Area2D area2D;
+    public float damage = 10;
+    public int shootingStyle {get;set;}
+    public Vector2 target {get;set;}
+
+    //no need to access
+    private Vector2 targetYMod;
+    private Area2D area2D;
+ 
+    RandomNumberGenerator rng = new RandomNumberGenerator();
+
 
     [Signal]
     public delegate void playerHit(float damage);
+
+    public void instantiationParams(float _lerpWeight = 0.01f, float _speed = 10, float _damage = 10, int _shootingStyle = 1, Vector2 _target = default)
+    {
+        this.lerpWeight = _lerpWeight;
+        this.speed = _speed;
+        this.damage = _damage;
+        this.shootingStyle = _shootingStyle;
+        this.target = _target;
+    }
     public override void _Ready()
     {
         // if(GetTree().Root.GetNode<Node2D>("MainScene") != null 
@@ -35,12 +51,6 @@ public class Fireball : Node2D
     public override void _Process(float delta)
     {
 
-        //1. Lerp toward point until close then switch to basic pos manipulation
-        //2. Change Direction and Manipulate from there
-        //3. Switch to using a physics based node and go from there?
-       
-
-
         //set the y position to -200 or so under the player's y position
         // GlobalPosition = GlobalPosition.LinearInterpolate(targetYMod, lerpWeight);
 
@@ -48,7 +58,26 @@ public class Fireball : Node2D
         //mvoes while slowing
         // GlobalPosition = GlobalPosition.LinearInterpolate(targetYMod, lerpWeight);
         //moves withot slowing
-        GlobalPosition = GlobalPosition.MoveToward(targetYMod,speed);
+        // GlobalPosition = GlobalPosition.MoveToward(targetYMod,speed);
+
+        switch (shootingStyle)
+        {
+
+            case 2: //lerp
+            GlobalPosition = GlobalPosition.LinearInterpolate(targetYMod, lerpWeight);
+            break;
+
+            case 3: //random
+            rng.Randomize();
+            int res = (int)Math.Round(rng.Randf());
+            shootingStyle = res == 0 ? 1 : 2;
+            GD.Print("Result : " + res + (shootingStyle == 1 ? " MoveTo" : " Lerp"));
+            break;
+
+            default: //moveto 1 or any other
+            GlobalPosition = GlobalPosition.MoveToward(targetYMod,speed);
+            break;
+        }
 
         if (GlobalPosition.x > 1024
         || GlobalPosition.y > 600
@@ -67,7 +96,6 @@ public class Fireball : Node2D
         {
             GD.Print("Player Hit");
             EmitSignal("playerHit", damage);
-            // gameManager.playerDamaged(damage);
 
         }
     }

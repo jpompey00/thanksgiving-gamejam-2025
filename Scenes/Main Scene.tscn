@@ -23,8 +23,7 @@ position = Vector2( 528, 537 )
 scale = Vector2( 3, 3 )
 
 [node name="Enemy" parent="." instance=ExtResource( 2 )]
-position = Vector2( 477, 221 )
-scale = Vector2( 2, 2 )
+position = Vector2( 511, 130 )
 
 [node name="Crosshair" parent="." instance=ExtResource( 3 )]
 position = Vector2( 516, 355 )

@@ -3,12 +3,18 @@ using System;
 
 public class Player : KinematicBody2D
 {
-	UI ui;
-	Vector2 areaSize;
+	//stats to be changed and upgraded
+	//plan out upgrades
 	public float health = 100;
 	float speed = 250f;
-
-
+	float damage;
+	float shotCooldown;
+	
+	
+	UI ui;
+	Vector2 areaSize;
+	
+	
 
 
 	float minX;
