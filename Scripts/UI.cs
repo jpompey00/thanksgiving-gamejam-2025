@@ -54,5 +54,10 @@ public class UI : Control
         pointsLabel.Text = $"Points:\n{points}";
     }
 
-    
+    public void recordPlayerChanges(float maxHp, float damage, float speed, float shotCooldown)
+    {
+        //going to need to record the percent increases, placeholder data
+        string text = $"Player Changes:\nMaxHealth: {maxHp}\nDamage: {damage}\nSpeed: {speed}\nShotCooldown:{shotCooldown}";
+        playerStatChanges.Text = text;
+    }
 }

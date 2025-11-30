@@ -11,15 +11,17 @@ public class GameManager : Node
     public Player player;
     UI ui;
     //needs to come from the player
-    public float playerDamage = 2000f;
+    // public float playerDamage = 2000f;
+    
 
     Boolean playerLost = false;
 
-    
+
 
     PackedScene enemyPackedScene;
     Timer enemySpawnTimer = new Timer();
 
+    // RandomNumberGenerator rng = new RandomNumberGenerator();
 
     [Signal]
     public delegate void lowerEnemyHp(float damage);
@@ -66,7 +68,7 @@ public class GameManager : Node
         if (crosshairOnEnemy)
         {
             GD.Print("********Enemy Hit!***********");
-            EmitSignal("lowerEnemyHp", playerDamage);
+            EmitSignal("lowerEnemyHp", player.damage);
         }
         else
         {
@@ -84,15 +86,24 @@ public class GameManager : Node
 
     public void enemyDefeated()
     {
-        GD.Print("enemy defeated method called");
+        GD.Print("Enemy's been defeated");
+        //handled the giving upgrade, applying it, and updating existing upgrades
+        //should run first, should delete any expiring upgrades
+
+        //does the recalculation and application of buffs
+        player.stageOver();
+        //generates and gives the new set to players
+        giveUpgrade();
+
         increasePoints();
+
         enemySpawnTimer.Start(2f);
     }
 
     public void spawnEnemy()
     {
         GD.Print("enemy spawn");
-        Enemy enemy = enemyPackedScene.Instance<Enemy>();
+        enemy = enemyPackedScene.Instance<Enemy>();
         enemy.instantiationParams();
         enemy.Position = new Vector2(510, 130);
         enemyHead = (Head)enemy.GetChild(0);
@@ -106,8 +117,11 @@ public class GameManager : Node
 
     public void onEnemySpawnTimerTimeout()
     {
+        //recalculates
+
         //spawn enemy
         spawnEnemy();
+
         enemySpawnTimer.Stop();
     }
 
@@ -122,6 +136,66 @@ public class GameManager : Node
         points += 100;
     }
 
+    public void giveUpgrade()
+    {
+
+        Buffs buff = new Buffs(Constants.HEALTH, .20f, true);
+        Debuffs debuffs = new Debuffs(Constants.SPEED, .15F, true, 2);
+        Upgrades testUpgrade = new Upgrades(buff, debuffs);
+        
+
+
+        Upgrades upgrades = generateRandomUpgrade();
+        GD.Print($"Upgrade generated: buff ({upgrades.buffs.stat}, {upgrades.buffs.value}) | debuff ({upgrades.debuffs.stat}, {upgrades.debuffs.value})");
+        //sets the upgrades
+        player.setUpgrade(upgrades);
+        //does the first turn application
+        player.applyUpgrade();
+
+    }
+
+    //will need to do so based on the gamestate
+    public Upgrades generateRandomUpgrade()
+    {
+
+
+        //buff stat
+        int statToBuffIndx = (int)Math.Round(GD.RandRange(0, Constants.statList.Count - 1));
+        string statToBuff = Constants.statList[statToBuffIndx];
+        GD.Randomize();
+        //debuff stat
+        int statToDebuffIndx = (int)Math.Round(GD.RandRange(0, Constants.statList.Count - 1));
+        string statToDebuff = Constants.statList[statToDebuffIndx];
+        //mutliplicative or not
+        bool isMulitplicativeBuffs =  (int)Math.Round(GD.Randf())  == 0 ? true : false;
+        GD.Randomize();
+        bool isMulitplicativeDebuffs =  (int)Math.Round(GD.Randf())  == 0 ? true : false;
+        //turns [1 or 2 turns], if 2 turns exist then it must be one turn
+        //shouldn't need to do this actually, should auto resolve.
+        int turns =  (int)Math.Round(GD.Randf())  == 0 ? 1 : 2;
+        //buff value (flat or percentage based on multi)
+        double buffValDouble = isMulitplicativeBuffs 
+            ? GD.RandRange(0.25, 0.4) : Math.Round(GD.RandRange(5, 20));
+        GD.Randomize();
+        if(turns == 2) //more turns = bigger buffs
+        {
+            buffValDouble = isMulitplicativeBuffs ? buffValDouble + .15 : buffValDouble + 10;
+        }
+        float buffValueFloat = (float)Math.Round(buffValDouble, 2);
+        //debuff value
+        double debuffValDouble = isMulitplicativeDebuffs 
+            ? GD.RandRange(0.05, 0.15) : Math.Round(GD.RandRange(2, 10));
+        float debuffValFloat = (float)Math.Round(debuffValDouble, 2);
+
+       Buffs buffs = new Buffs(statToBuff, buffValueFloat, isMulitplicativeBuffs);
+       Debuffs debuffs = new Debuffs(statToDebuff,debuffValFloat, isMulitplicativeDebuffs, turns);
+       Upgrades upgrades = new Upgrades(buffs, debuffs);
+
+       return upgrades;  
+    }
+
+
+
     // Called every frame. 'delta' is the elapsed time since the previous frame.
     public override void _Process(float delta)
     {
@@ -129,6 +203,7 @@ public class GameManager : Node
         {
             ui.playerHealth.Value = player.health;
             ui.setPoints(points);
+            ui.recordPlayerChanges(player.health, player.damage, player.speed, player.shotCooldown);
             // GD.Print("ui not null in GM");
         }
 

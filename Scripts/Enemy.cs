@@ -325,5 +325,12 @@ public class Enemy : Node2D
 	}
 
 
+	//affected by shot cooldown time.
+	//if cooldown time is shorter than its default value, it will need to be 
+	//set to the cooldown time.
+	public void setInvincibilityTime(float time)
+    {
+        invincibilityCooldownTime = time;
+    }
 
 }
