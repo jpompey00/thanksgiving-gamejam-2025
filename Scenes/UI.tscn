@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=2]
+[gd_scene load_steps=4 format=2]
 
 [ext_resource path="res://Assets/Stylebox/UI.tres" type="StyleBox" id=1]
 [ext_resource path="res://Scripts/UI.cs" type="Script" id=2]
+[ext_resource path="res://Scenes/UpgradeCards.tscn" type="PackedScene" id=3]
 
 [node name="UI" type="Control"]
 anchor_right = 1.0
@@ -29,7 +30,25 @@ margin_right = 290.0
 margin_bottom = 298.0
 size_flags_vertical = 3
 
-[node name="UBottomRow" type="HBoxContainer" parent="HBoxContainer/Background/UpgradesVbox"]
+[node name="UpgradeCard" parent="HBoxContainer/Background/UpgradesVbox/UTopRow" instance=ExtResource( 3 )]
+visible = false
+anchor_right = 0.0
+anchor_bottom = 0.0
+margin_right = 143.0
+margin_bottom = 298.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="UpgradeCard2" parent="HBoxContainer/Background/UpgradesVbox/UTopRow" instance=ExtResource( 3 )]
+visible = false
+anchor_right = 0.0
+anchor_bottom = 0.0
+margin_right = 290.0
+margin_bottom = 298.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Stage Effects Smile" type="HBoxContainer" parent="HBoxContainer/Background/UpgradesVbox"]
 margin_top = 302.0
 margin_right = 290.0
 margin_bottom = 600.0
@@ -77,13 +96,22 @@ rect_min_size = Vector2( 0, 100 )
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 0.0
 
+[node name="RichTextLabel" type="RichTextLabel" parent="HBoxContainer/Background2/InfoVbox/ITopRow/VBoxContainer/Control"]
+margin_right = 291.0
+margin_bottom = 100.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+text = "
+Points:
+10000000000"
+
 [node name="RichTextLabel" type="RichTextLabel" parent="HBoxContainer/Background2/InfoVbox/ITopRow/VBoxContainer"]
 margin_top = 104.0
 margin_right = 291.0
 margin_bottom = 154.0
 rect_min_size = Vector2( 0, 50 )
 size_flags_horizontal = 3
-text = "Health
+text = "Health:
 "
 
 [node name="PlayerHealth" type="ProgressBar" parent="HBoxContainer/Background2/InfoVbox/ITopRow/VBoxContainer"]
@@ -96,8 +124,46 @@ size_flags_horizontal = 3
 size_flags_vertical = 1
 size_flags_stretch_ratio = 0.15
 
-[node name="IBottomRow" type="HBoxContainer" parent="HBoxContainer/Background2/InfoVbox"]
+[node name="Panel" type="Panel" parent="HBoxContainer/Background2/InfoVbox/ITopRow/VBoxContainer"]
+margin_top = 202.0
+margin_right = 291.0
+margin_bottom = 202.0
+
+[node name="IBottomRow" type="VBoxContainer" parent="HBoxContainer/Background2/InfoVbox"]
 margin_top = 302.0
 margin_right = 291.0
 margin_bottom = 600.0
 size_flags_vertical = 3
+
+[node name="Control" type="Control" parent="HBoxContainer/Background2/InfoVbox/IBottomRow"]
+margin_right = 291.0
+margin_bottom = 147.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="PlayerChanges" type="RichTextLabel" parent="HBoxContainer/Background2/InfoVbox/IBottomRow/Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+text = "
+Player Changes
+Health: +10%
+Damage: -14%
+Speed: + 12%
+Shot Cooldown: +4%"
+
+[node name="Control2" type="Control" parent="HBoxContainer/Background2/InfoVbox/IBottomRow"]
+margin_top = 151.0
+margin_right = 291.0
+margin_bottom = 298.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="RichTextLabel" type="RichTextLabel" parent="HBoxContainer/Background2/InfoVbox/IBottomRow/Control2"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+text = "
+Enemy Changes
+Damage: +10%
+Fireball Size: 100% - 116%
+Fireball Speed: 120% - 300%
+"
