@@ -284,13 +284,14 @@ public class Enemy : Node2D
 	}
 	public void lowerEnemyHpHandler(float damage)
 	{
-		if (!isInvincible)
-		{
-			isInvincible = true;
-			invincibilityTimer.Start();
-			GD.Print($"Damaged for {damage}, Current health {health -= damage}");
+		GD.Print($"Damaged for {damage}, Current health {health -= damage}");
+		// if (!isInvincible)
+		// {
+		// 	isInvincible = true;
+		// 	invincibilityTimer.Start();
+		// 	GD.Print($"Damaged for {damage}, Current health {health -= damage}");
 
-		}
+		// }
 
 		//add invincibility frames
 		//add blinking animation

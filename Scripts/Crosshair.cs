@@ -8,15 +8,32 @@ public class Crosshair : Node2D
     RichTextLabel rtl;
     Vector2 areaSize;
     UI ui;
+    Vector2 scale;
 
     bool isLocked = false;
     // Vector2 size;
+
+
+    bool isOncooldown = false;
+    Timer cooldownTimer = new Timer();
+    float cooldownLength;
+
+    Color originalColor;
+
+
 
     [Signal]
     public delegate void mouseButtonClicked();
     // Called when the node enters the scene tree for the first time.
     public override void _Ready()
     {
+        scale = Scale;
+
+        cooldownTimer.Connect("timeout", this, nameof(onShotCooldown));
+        AddChild(cooldownTimer);
+
+        originalColor = Modulate;
+
         //todo: make all node calls that dont' need to be relative, not.
         // GD.Print(GetTree().Root.GetChild(0).Name);
         if (GetTree().Root.GetNode<Node2D>("Main Scene").GetNode<CanvasLayer>("CanvasLayer").GetNode<UI>("UI") != null)
@@ -36,6 +53,24 @@ public class Crosshair : Node2D
         Position = areaSize;
     }
 
+    public void shotFired(float shotCooldown)
+    { //start a timer
+      //handle if cooldown timer is 0
+        cooldownLength = shotCooldown;
+        cooldownTimer.Start(shotCooldown);
+        isOncooldown = true;
+        Modulate = new Color(1, 0, 0); // full red instantly
+        //module the sprite by the same time
+        //lerp probably.
+        //set the shot sound to a click click
+    }
+    public void onShotCooldown()
+    {
+
+        isOncooldown = false;
+        GD.Print("shot off cooldown");
+        cooldownTimer.Stop();
+    }
 
     public override void _Input(InputEvent @event)
     {
@@ -80,8 +115,37 @@ public class Crosshair : Node2D
 
         if (@event is InputEventMouseButton mouseButton && mouseButton.IsActionPressed("LClick"))
         {
-            EmitSignal("mouseButtonClicked");
+            if (!isOncooldown)
+            {
+                EmitSignal("mouseButtonClicked");
+            }
+            else
+            {
+                GD.Print("Shot on cooldown");
+            }
         }
+    }
+
+
+    public override void _Process(float delta)
+    {
+        if (isOncooldown)
+        {
+            float t = 1f - (cooldownTimer.TimeLeft / cooldownLength);
+            Modulate = new Color(1, 0, 0).LinearInterpolate(originalColor, t);
+        }
+    }
+
+
+    public void setScale(Vector2 v2)
+    {
+        scale = v2;
+        Scale = scale;
+    }
+
+    public Vector2 getScale()
+    {
+        return scale;
     }
 
 }

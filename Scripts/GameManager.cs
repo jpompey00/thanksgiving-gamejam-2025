@@ -43,12 +43,17 @@ public class GameManager : Node
         enemyHead = (Head)enemy.GetChild(0);
         ui = GetTree().Root.GetNode<Node2D>("Main Scene").GetNode<CanvasLayer>("CanvasLayer").GetNode<UI>("UI");
         player = GetTree().Root.GetNode<Node2D>("Main Scene").GetNode<Player>("Player");
+        player.setUpPlayer();
 
         // GD.Print(enemyHead.test());
         enemyHead.Connect("crosshairOnEnemy", this, nameof(crosshairOnEnemyHandler));
         enemyHead.Connect("crosshairNotOnEnemy", this, nameof(crosshairNotOnEnemyHandler));
         crosshair.Connect("mouseButtonClicked", this, nameof(mouseButtonClickedHandler));
 
+
+        crosshair.setScale(new Vector2(player.shotSize, player.shotSize));
+        // GD.Print(player.shotSize);
+        // GD.Print("Crosshair Scale" + crosshair.getScale());
     }
 
     public void crosshairOnEnemyHandler()
@@ -65,15 +70,20 @@ public class GameManager : Node
 
     public void mouseButtonClickedHandler()
     {
+        crosshair.shotFired(player.shotCooldown);
+
         if (crosshairOnEnemy)
         {
             GD.Print("********Enemy Hit!***********");
             EmitSignal("lowerEnemyHp", player.damage);
+            
+            //put shot on cooldown
         }
         else
         {
             GD.Print("***********Enemy Missed***********");
         }
+
     }
 
     //will need to add damage numbers n stuff
@@ -97,6 +107,8 @@ public class GameManager : Node
 
         increasePoints();
 
+        //update crosshair
+        crosshair.setScale(new Vector2(player.shotSize, player.shotSize));
         enemySpawnTimer.Start(2f);
     }
 
@@ -201,14 +213,15 @@ public class GameManager : Node
     {
         if (ui != null)
         {
-            ui.playerHealth.Value = player.health;
+            ui.playerHealth.Value = player.currentHp;
             ui.setPoints(points);
-            ui.recordPlayerChanges(player.health, player.damage, player.speed, player.shotCooldown);
+            // ui.recordPlayerChanges(player.currentHp, player.damage, player.speed, player.shotCooldown);
+            ui.recordPlayerChanges(player.getPercentages());
             // GD.Print("ui not null in GM");
         }
 
 
-        if (player.health <= 0 && !playerLost)
+        if (player.currentHp <= 0 && !playerLost)
         {
             playerLost = true;
             GD.Print("*****Player Loses*******");

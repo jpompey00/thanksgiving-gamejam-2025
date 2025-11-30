@@ -1,29 +1,36 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 
 public class Player : KinematicBody2D
 {
 	//stats to be changed and upgraded
 	//plan out upgrades
 	//plan out hp more
+	public float originalHp;
+	public float baseMaxHp;
 	public float maxHp = 100;
-	public float health = 100;
+	public float currentHp = 100;
 	//max hp
 	//current hp
 
 	// stat = baseStat 
 	// buffs applied to baseStat
 	// stat recieves the debuffs, when debuffs end returns to being baseStat
+	public float originalSpeed;
 	public float baseSpeed = 250f;
 	//active speed
 	public float speed = 250f;
 
+	public float originalDamage;
 	public float baseDamage;
 	public float damage;
 
-	public float baseShotCooldown;
+	public float originalShotcooldown;
+	public float baseShotCooldown = 1.5f;
 	public float shotCooldown;
 
+	public float originalShotSize;
 	public float baseShotSize;
 	public float shotSize;
 
@@ -44,22 +51,33 @@ public class Player : KinematicBody2D
 
 	public void setUpPlayer()
 	{
+		baseMaxHp = 100;
+		maxHp = baseMaxHp;
+		currentHp = baseMaxHp;
+		originalHp = baseMaxHp;
+
 		baseSpeed = 250f;
+		originalSpeed = baseSpeed;
 		speed = baseSpeed;
 
 		baseDamage = 10;
+		originalDamage = baseDamage;
 		damage = baseDamage;
 
-		baseShotCooldown = 0.25f;
+		baseShotCooldown = 1.5f;
+		originalShotcooldown = baseShotCooldown;
 		shotCooldown = baseShotCooldown;
 
-		baseShotSize = 1;
+		//still a maybe, may be unable to balance this
+		baseShotSize = 2;
+		originalShotSize = baseShotSize;
 		shotSize = baseShotSize;
 
 	}
 
 	public override void _Ready()
 	{
+		//no harm in it being done twice i think :)
 		setUpPlayer();
 
 		if (GetTree().Root.GetNode<Node2D>("Main Scene").GetNode<CanvasLayer>("CanvasLayer").GetNode<UI>("UI") != null)
@@ -119,7 +137,7 @@ public class Player : KinematicBody2D
 	public void playerHit(float damage)
 	{
 		GD.Print("hit for " + damage);
-		// health -= damage;
+		currentHp -= damage;
 	}
 
 	public void setUpgrade(Upgrades upgrade)
@@ -138,7 +156,7 @@ public class Player : KinematicBody2D
 		}
 	}
 	//for first time application.
-	public void applyUpgrade()
+	public void applyUpgrade() //aka debuffs
 	{
 		if (upgrade1 != null && !upgrade1IsActive)
 		{
@@ -160,57 +178,71 @@ public class Player : KinematicBody2D
 
 
 	public void applyToStat(Debuffs debuffs)
-	{	//changing stats based on base stat atm
-	string statName = debuffs.stat; 
-	float value = debuffs.value;
-	bool isMulitplicative = debuffs.isMulitplicative;
-        switch (statName)
-        {
-            case Constants.HEALTH:
-			break;
+	{   //changing stats based on base stat atm
+		string statName = debuffs.stat;
+		float value = debuffs.value;
+		bool isMulitplicative = debuffs.isMulitplicative;
+		switch (statName)
+		{
+			case Constants.HEALTH:
+				//needs to lower max hp vals, but keep current hp the same.
+				maxHp = isMulitplicative ? maxHp -= value * baseMaxHp : maxHp = baseMaxHp - value;
+				break;
 			case Constants.SPEED:
-			speed = isMulitplicative ? speed -= value * baseSpeed : speed = baseSpeed - value;
-			break;
+				speed = isMulitplicative ? speed -= value * baseSpeed : speed = baseSpeed - value;
+				break;
 			case Constants.DAMAGE:
-			damage = isMulitplicative ? damage -= value * baseDamage : damage = baseDamage - value;
-			break;
+				damage = isMulitplicative ? damage -= value * baseDamage : damage = baseDamage - value;
+				break;
+			case Constants.SHOT_COOLDOWN:
+				shotCooldown = isMulitplicative ? shotCooldown -= value * baseShotCooldown : shotCooldown = baseShotCooldown - value;
+				break;
 			//add more
 			default:
-			break;
-        }
-		
+				break;
+		}
+
 	}
 
 	public void applyBuffs(Buffs buffs)
-	{	//changing stats based on base stat atm
-	string statName = buffs.stat; 
-	float value = buffs.value;
-	bool isMulitplicative = buffs.isMulitplicative;
-        switch (statName)
-        {
-            case Constants.HEALTH:
-			break;
+	{   //changing stats based on base stat atm
+		string statName = buffs.stat;
+		float value = buffs.value;
+		bool isMulitplicative = buffs.isMulitplicative;
+		switch (statName)
+		{
+			case Constants.HEALTH:
+				//needs to raise max hp vals, and raise current hp by that amount
+				baseMaxHp = isMulitplicative ? baseMaxHp += baseMaxHp * value : baseMaxHp + value;
+				float diff = baseMaxHp - maxHp;
+				currentHp += diff;
+				maxHp = baseMaxHp;
+				break;
 			case Constants.SPEED:
-			baseSpeed = isMulitplicative ? baseSpeed += baseSpeed * value : baseSpeed + value;
-			speed = baseSpeed;
-			break;
+				baseSpeed = isMulitplicative ? baseSpeed += baseSpeed * value : baseSpeed + value;
+				speed = baseSpeed;
+				break;
 			case Constants.DAMAGE:
-			baseDamage = isMulitplicative ? baseDamage += baseDamage * value : baseDamage + value;
-			damage = baseDamage;
-			break;
+				baseDamage = isMulitplicative ? baseDamage += baseDamage * value : baseDamage + value;
+				damage = baseDamage;
+				break;
+			case Constants.SHOT_COOLDOWN:
+				baseShotCooldown = isMulitplicative ? baseShotCooldown += baseShotCooldown * value : baseShotCooldown + value;
+				shotCooldown = baseShotCooldown;
+				break;
 			//add more
 			default:
-			break;
-        }
-		
+				break;
+		}
+
 	}
-	
+
 	public void resetStats()
-    {
-        //health
+	{
+		//health
 		speed = baseSpeed;
 		damage = baseDamage;
-    }
+	}
 	public void stageOver()
 	{
 		//check if flag is needed
@@ -235,9 +267,9 @@ public class Player : KinematicBody2D
 				// health *= 1 + upgrade1.buffs.value;
 			}
 		}
-		if(upgrade2 != null && upgrade2IsActive)
-        {
-            upgrade2.debuffs.turnsLeft -= 1;
+		if (upgrade2 != null && upgrade2IsActive)
+		{
+			upgrade2.debuffs.turnsLeft -= 1;
 			if (upgrade2.debuffs.turnsLeft < 1)
 			{
 				//1. apply buffs to base stat
@@ -249,17 +281,33 @@ public class Player : KinematicBody2D
 				// speed = upgrade1.debuffs.orignalValue;
 				// health *= 1 + upgrade1.buffs.value;
 			}
-        }
+		}
 		//reapplication, done after the possible buff application.
-		if(upgrade1 != null)
-        {
-            applyToStat(upgrade1.debuffs);
-        }
-		if(upgrade2 != null)
-        {
-            applyToStat(upgrade2.debuffs);
-        }
+		if (upgrade1 != null)
+		{
+			applyToStat(upgrade1.debuffs);
+		}
+		if (upgrade2 != null)
+		{
+			applyToStat(upgrade2.debuffs);
+		}
 
 	}
 
+
+	public List<float> getPercentages()
+	{
+		List<float> percent = new List<float>();
+		float hpVal = (maxHp / originalHp) * 100;
+		float speedVal = (speed / originalSpeed) * 100;
+		float damageVal = (damage / originalDamage) * 100;
+		float shotCooldownVal = (shotCooldown / originalShotcooldown) * 100;
+		float shotSizeVal = (shotSize / originalShotSize) * 100;
+		percent.Add(hpVal);
+		percent.Add(speedVal);
+		percent.Add(damageVal);
+		percent.Add(shotCooldownVal);
+		percent.Add(shotSizeVal);
+		return percent;
+	}
 }

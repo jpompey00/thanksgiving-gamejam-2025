@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 
 public class UI : Control
 {
@@ -54,10 +55,15 @@ public class UI : Control
         pointsLabel.Text = $"Points:\n{points}";
     }
 
-    public void recordPlayerChanges(float maxHp, float damage, float speed, float shotCooldown)
-    {
+    public void recordPlayerChanges(List<float> list)
+    {   int HP = 0;
+        int SPEED = 1;
+        int DAMAGE = 2;
+        int SHOT_COOLDOWN = 3;
+        int SHOT_SIZE = 4;
+        
         //going to need to record the percent increases, placeholder data
-        string text = $"Player Changes:\nMaxHealth: {maxHp}\nDamage: {damage}\nSpeed: {speed}\nShotCooldown:{shotCooldown}";
+        string text = $"Player Changes:\nMaxHealth: {list[HP]}%\nDamage: {list[DAMAGE]}%\nSpeed: {list[SPEED]}%\nShotCooldown:{list[SHOT_COOLDOWN]}%\nShotSize:{list[SHOT_SIZE]}%";
         playerStatChanges.Text = text;
     }
 }
