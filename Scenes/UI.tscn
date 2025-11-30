@@ -25,12 +25,12 @@ anchor_bottom = 1.0
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="UTopRow" type="HBoxContainer" parent="HBoxContainer/Background/UpgradesVbox"]
+[node name="UpgradeHBox" type="HBoxContainer" parent="HBoxContainer/Background/UpgradesVbox"]
 margin_right = 290.0
 margin_bottom = 298.0
 size_flags_vertical = 3
 
-[node name="UpgradeCard" parent="HBoxContainer/Background/UpgradesVbox/UTopRow" instance=ExtResource( 3 )]
+[node name="UpgradeCard" parent="HBoxContainer/Background/UpgradesVbox/UpgradeHBox" instance=ExtResource( 3 )]
 visible = false
 anchor_right = 0.0
 anchor_bottom = 0.0
@@ -39,7 +39,7 @@ margin_bottom = 298.0
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="UpgradeCard2" parent="HBoxContainer/Background/UpgradesVbox/UTopRow" instance=ExtResource( 3 )]
+[node name="UpgradeCard2" parent="HBoxContainer/Background/UpgradesVbox/UpgradeHBox" instance=ExtResource( 3 )]
 visible = false
 anchor_right = 0.0
 anchor_bottom = 0.0
@@ -48,7 +48,7 @@ margin_bottom = 298.0
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="Stage Effects Smile" type="HBoxContainer" parent="HBoxContainer/Background/UpgradesVbox"]
+[node name="StageEffectsHBox" type="HBoxContainer" parent="HBoxContainer/Background/UpgradesVbox"]
 margin_top = 302.0
 margin_right = 290.0
 margin_bottom = 600.0
@@ -96,7 +96,7 @@ rect_min_size = Vector2( 0, 100 )
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 0.0
 
-[node name="RichTextLabel" type="RichTextLabel" parent="HBoxContainer/Background2/InfoVbox/ITopRow/VBoxContainer/Control"]
+[node name="Points Label" type="RichTextLabel" parent="HBoxContainer/Background2/InfoVbox/ITopRow/VBoxContainer/Control"]
 margin_right = 291.0
 margin_bottom = 100.0
 size_flags_horizontal = 3
@@ -158,7 +158,7 @@ margin_bottom = 298.0
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="RichTextLabel" type="RichTextLabel" parent="HBoxContainer/Background2/InfoVbox/IBottomRow/Control2"]
+[node name="EnemyChanges" type="RichTextLabel" parent="HBoxContainer/Background2/InfoVbox/IBottomRow/Control2"]
 anchor_right = 1.0
 anchor_bottom = 1.0
 text = "

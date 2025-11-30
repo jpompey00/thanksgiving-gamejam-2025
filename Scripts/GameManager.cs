@@ -3,7 +3,7 @@ using System;
 
 public class GameManager : Node
 {
-
+    public int points = 0;
     public Enemy enemy;
     public Head enemyHead;
     public Crosshair crosshair;
@@ -85,6 +85,7 @@ public class GameManager : Node
     public void enemyDefeated()
     {
         GD.Print("enemy defeated method called");
+        increasePoints();
         enemySpawnTimer.Start(2f);
     }
 
@@ -110,6 +111,16 @@ public class GameManager : Node
         enemySpawnTimer.Stop();
     }
 
+    public void increasePoints()
+    {   //formula should take into account
+        /*
+        1. Level
+        2. Health Remaining
+        3. Time Taken?
+        */
+        //placeholder
+        points += 100;
+    }
 
     // Called every frame. 'delta' is the elapsed time since the previous frame.
     public override void _Process(float delta)
@@ -117,6 +128,7 @@ public class GameManager : Node
         if (ui != null)
         {
             ui.playerHealth.Value = player.health;
+            ui.setPoints(points);
             // GD.Print("ui not null in GM");
         }
 

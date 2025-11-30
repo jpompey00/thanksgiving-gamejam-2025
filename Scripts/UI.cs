@@ -9,8 +9,15 @@ public class UI : Control
     public Control playerArea;
     public Vector2 gameSectionSize;
     public Vector2 playerAreaSize;
-
     public ProgressBar playerHealth;
+
+    public HBoxContainer upgradesHbox;
+    public HBoxContainer stageEffectsBox;    
+    public RichTextLabel pointsLabel;
+    public RichTextLabel playerStatChanges;
+    public RichTextLabel enemyStatChanges;
+
+
     // Declare member variables here. Examples:
     // private int a = 2;
     // private string b = "text";
@@ -24,15 +31,28 @@ public class UI : Control
         infoVboxContainer = hBoxContainer.GetNode<Panel>("Background2").GetNode<VBoxContainer>("InfoVbox");
         playerArea = gameSection.GetNode<Control>("PlayerArea");
         playerHealth = infoVboxContainer.GetNode<HBoxContainer>("ITopRow").GetNode<VBoxContainer>("VBoxContainer").GetNode<ProgressBar>("PlayerHealth");
+        pointsLabel = infoVboxContainer.GetNode<HBoxContainer>("ITopRow")
+            .GetNode<VBoxContainer>("VBoxContainer").GetNode<Control>("Control").GetNode<RichTextLabel>("Points Label");
+        playerStatChanges = infoVboxContainer.GetNode<VBoxContainer>("IBottomRow")
+            .GetNode<Control>("Control").GetNode<RichTextLabel>("PlayerChanges");
+        enemyStatChanges =  infoVboxContainer.GetNode<VBoxContainer>("IBottomRow")
+            .GetNode<Control>("Control2").GetNode<RichTextLabel>("EnemyChanges");
+        upgradesHbox = upgradesVBox.GetNode<HBoxContainer>("UpgradeHBox");
+        stageEffectsBox = upgradesVBox.GetNode<HBoxContainer>("StageEffectsHBox");
+
+
+
         gameSectionSize = gameSection.RectSize;
         playerAreaSize = playerArea.RectSize;
         
         // GD.Print(gameSection.RectSize);
     }
 
-//  // Called every frame. 'delta' is the elapsed time since the previous frame.
-//  public override void _Process(float delta)
-//  {
-//      
-//  }
+
+    public void setPoints(int points)
+    {
+        pointsLabel.Text = $"Points:\n{points}";
+    }
+
+    
 }
