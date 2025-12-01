@@ -1,0 +1,15 @@
+[remap]
+
+importer="ogg_vorbis"
+type="AudioStreamOGGVorbis"
+path="res://.import/msuic.ogg-714e80620f50c2dc14c8c70b38a1ddaa.oggstr"
+
+[deps]
+
+source_file="res://Assets/Sounds/msuic.ogg"
+dest_files=[ "res://.import/msuic.ogg-714e80620f50c2dc14c8c70b38a1ddaa.oggstr" ]
+
+[params]
+
+loop=true
+loop_offset=0

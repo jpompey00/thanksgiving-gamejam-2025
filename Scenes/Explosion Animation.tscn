@@ -1,0 +1,148 @@
+[gd_scene load_steps=4 format=2]
+
+[ext_resource path="res://Scenes/ExplosionSprite.tres" type="SpriteFrames" id=1]
+[ext_resource path="res://Assets/Sounds/explosion.wav" type="AudioStream" id=2]
+
+[sub_resource type="Animation" id=1]
+resource_name = "Explosion"
+length = 1.5
+tracks/0/type = "value"
+tracks/0/path = NodePath("Explosion Animation/Pos/AnimatedSprite:playing")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/keys = {
+"times": PoolRealArray( 0.1 ),
+"transitions": PoolRealArray( 1 ),
+"update": 1,
+"values": [ true ]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Explosion Animation/Pos/AnimatedSprite5:playing")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/keys = {
+"times": PoolRealArray( 0.1 ),
+"transitions": PoolRealArray( 1 ),
+"update": 1,
+"values": [ true ]
+}
+tracks/2/type = "value"
+tracks/2/path = NodePath("Explosion Animation/Pos/AnimatedSprite6:playing")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/keys = {
+"times": PoolRealArray( 0.2 ),
+"transitions": PoolRealArray( 1 ),
+"update": 1,
+"values": [ true ]
+}
+tracks/3/type = "value"
+tracks/3/path = NodePath("Explosion Animation/Pos/AnimatedSprite7:playing")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/keys = {
+"times": PoolRealArray( 0.4 ),
+"transitions": PoolRealArray( 1 ),
+"update": 1,
+"values": [ true ]
+}
+tracks/4/type = "value"
+tracks/4/path = NodePath("Explosion Animation/Pos/AnimatedSprite2:playing")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/keys = {
+"times": PoolRealArray( 0.3 ),
+"transitions": PoolRealArray( 1 ),
+"update": 1,
+"values": [ true ]
+}
+tracks/5/type = "value"
+tracks/5/path = NodePath("Explosion Animation/Pos/AnimatedSprite3:playing")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/keys = {
+"times": PoolRealArray( 0.5 ),
+"transitions": PoolRealArray( 1 ),
+"update": 1,
+"values": [ true ]
+}
+tracks/6/type = "value"
+tracks/6/path = NodePath("Explosion Animation/Pos/AnimatedSprite4:playing")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/keys = {
+"times": PoolRealArray( 0.1 ),
+"transitions": PoolRealArray( 1 ),
+"update": 1,
+"values": [ true ]
+}
+tracks/7/type = "value"
+tracks/7/path = NodePath("Explosion Animation/AudioStreamPlayer2D:playing")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/keys = {
+"times": PoolRealArray( 0, 0.2, 0.4, 0.5, 0.7, 0.8, 1 ),
+"transitions": PoolRealArray( 1, 1, 1, 1, 1, 1, 1 ),
+"update": 1,
+"values": [ true, true, true, true, true, true, true ]
+}
+
+[node name="Explosion Animation" type="AnimationPlayer"]
+anims/Explosion = SubResource( 1 )
+
+[node name="Pos" type="Node2D" parent="."]
+
+[node name="AnimatedSprite" type="AnimatedSprite" parent="Pos"]
+position = Vector2( 5, 0 )
+frames = ExtResource( 1 )
+playing = true
+
+[node name="AnimatedSprite5" type="AnimatedSprite" parent="Pos"]
+position = Vector2( -54, 27 )
+frames = ExtResource( 1 )
+playing = true
+
+[node name="AnimatedSprite6" type="AnimatedSprite" parent="Pos"]
+position = Vector2( -98, -11 )
+frames = ExtResource( 1 )
+playing = true
+
+[node name="AnimatedSprite7" type="AnimatedSprite" parent="Pos"]
+position = Vector2( 62, 32 )
+frames = ExtResource( 1 )
+playing = true
+
+[node name="AnimatedSprite2" type="AnimatedSprite" parent="Pos"]
+position = Vector2( 13, -67 )
+frames = ExtResource( 1 )
+playing = true
+
+[node name="AnimatedSprite3" type="AnimatedSprite" parent="Pos"]
+position = Vector2( -57, -51 )
+frames = ExtResource( 1 )
+playing = true
+
+[node name="AnimatedSprite4" type="AnimatedSprite" parent="Pos"]
+position = Vector2( 67, -20 )
+frames = ExtResource( 1 )
+playing = true
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource( 2 )
+volume_db = -10.0

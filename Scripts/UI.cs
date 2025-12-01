@@ -42,6 +42,7 @@ public class UI : Control
         stageEffectsBox = upgradesVBox.GetNode<HBoxContainer>("StageEffectsHBox");
 
 
+        enemyStatChanges.BbcodeEnabled = true;
 
         gameSectionSize = gameSection.RectSize;
         playerAreaSize = playerArea.RectSize;
@@ -65,5 +66,11 @@ public class UI : Control
         //going to need to record the percent increases, placeholder data
         string text = $"Player Changes:\nMaxHealth: {list[HP]}%\nDamage: {list[DAMAGE]}%\nSpeed: {list[SPEED]}%\nShotCooldown:{list[SHOT_COOLDOWN]}%\nShotSize:{list[SHOT_SIZE]}%";
         playerStatChanges.Text = text;
+    }
+
+    public void recordEnemy(Enemy enemy)
+    {
+        string text = $"[color=red]{Constants.GetRandomName(enemy)}\nDamage:{enemy.damage}[/color]";
+        enemyStatChanges.BbcodeText = text;
     }
 }

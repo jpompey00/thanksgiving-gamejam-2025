@@ -1,8 +1,10 @@
-[gd_scene load_steps=4 format=2]
+[gd_scene load_steps=6 format=2]
 
 [ext_resource path="res://Assets/Stylebox/UI.tres" type="StyleBox" id=1]
 [ext_resource path="res://Scripts/UI.cs" type="Script" id=2]
-[ext_resource path="res://Scenes/UpgradeCards.tscn" type="PackedScene" id=3]
+[ext_resource path="res://Assets/Themes/basic_theme.tres" type="Theme" id=4]
+[ext_resource path="res://Assets/Themes/stats_theme.tres" type="Theme" id=5]
+[ext_resource path="res://Assets/Themes/stats_theme2.tres" type="Theme" id=6]
 
 [node name="UI" type="Control"]
 anchor_right = 1.0
@@ -28,24 +30,6 @@ size_flags_vertical = 3
 [node name="UpgradeHBox" type="HBoxContainer" parent="HBoxContainer/Background/UpgradesVbox"]
 margin_right = 290.0
 margin_bottom = 298.0
-size_flags_vertical = 3
-
-[node name="UpgradeCard" parent="HBoxContainer/Background/UpgradesVbox/UpgradeHBox" instance=ExtResource( 3 )]
-visible = false
-anchor_right = 0.0
-anchor_bottom = 0.0
-margin_right = 143.0
-margin_bottom = 298.0
-size_flags_horizontal = 3
-size_flags_vertical = 3
-
-[node name="UpgradeCard2" parent="HBoxContainer/Background/UpgradesVbox/UpgradeHBox" instance=ExtResource( 3 )]
-visible = false
-anchor_right = 0.0
-anchor_bottom = 0.0
-margin_right = 290.0
-margin_bottom = 298.0
-size_flags_horizontal = 3
 size_flags_vertical = 3
 
 [node name="StageEffectsHBox" type="HBoxContainer" parent="HBoxContainer/Background/UpgradesVbox"]
@@ -101,8 +85,8 @@ margin_right = 291.0
 margin_bottom = 100.0
 size_flags_horizontal = 3
 size_flags_vertical = 3
-text = "
-Points:
+theme = ExtResource( 5 )
+text = "Points:
 10000000000"
 
 [node name="RichTextLabel" type="RichTextLabel" parent="HBoxContainer/Background2/InfoVbox/ITopRow/VBoxContainer"]
@@ -111,8 +95,8 @@ margin_right = 291.0
 margin_bottom = 154.0
 rect_min_size = Vector2( 0, 50 )
 size_flags_horizontal = 3
-text = "Health:
-"
+theme = ExtResource( 4 )
+text = "Health:"
 
 [node name="PlayerHealth" type="ProgressBar" parent="HBoxContainer/Background2/InfoVbox/ITopRow/VBoxContainer"]
 margin_top = 158.0
@@ -144,8 +128,8 @@ size_flags_vertical = 3
 [node name="PlayerChanges" type="RichTextLabel" parent="HBoxContainer/Background2/InfoVbox/IBottomRow/Control"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-text = "
-Player Changes
+theme = ExtResource( 6 )
+text = "Player Changes
 Health: +10%
 Damage: -14%
 Speed: + 12%
@@ -161,8 +145,8 @@ size_flags_vertical = 3
 [node name="EnemyChanges" type="RichTextLabel" parent="HBoxContainer/Background2/InfoVbox/IBottomRow/Control2"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-text = "
-Enemy Changes
+theme = ExtResource( 5 )
+text = "Enemy Changes
 Damage: +10%
 Fireball Size: 100% - 116%
 Fireball Speed: 120% - 300%

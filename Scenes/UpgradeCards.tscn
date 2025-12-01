@@ -50,6 +50,7 @@ custom_styles/panel = SubResource( 2 )
 margin_right = 93.0
 margin_bottom = 112.0
 mouse_filter = 2
+expand = true
 
 [node name="Description" type="Control" parent="Panel/VBoxContainer"]
 margin_top = 127.0

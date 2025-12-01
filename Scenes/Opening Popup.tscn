@@ -1,0 +1,39 @@
+[gd_scene load_steps=2 format=2]
+
+[ext_resource path="res://Assets/Themes/center_basic_theme.tres" type="Theme" id=1]
+
+[node name="Opening Popup" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Panel" type="Panel" parent="."]
+margin_left = 125.0
+margin_top = 35.0
+margin_right = 910.0
+margin_bottom = 554.0
+
+[node name="RichTextLabel" type="RichTextLabel" parent="Panel"]
+margin_top = 16.0
+margin_right = 782.0
+margin_bottom = 490.0
+theme = ExtResource( 1 )
+bbcode_enabled = true
+bbcode_text = "[center]Everything has a 
+Cost
+Gamejam Submission
+
+Shoot at the enemy's head and Dodge with A and D
+Collect upgrades after each enemy but everything comes with a cost.
+
+Click to Start
+"
+text = "Everything has a 
+Cost
+Gamejam Submission
+
+Shoot at the enemy's head and Dodge with A and D
+Collect upgrades after each enemy but everything comes with a cost.
+
+Click to Start
+"
+scroll_active = false

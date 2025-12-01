@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Security.Policy;
 
 public class Player : KinematicBody2D
 {
@@ -38,6 +39,7 @@ public class Player : KinematicBody2D
 	UI ui;
 	Vector2 areaSize;
 
+
 	public Upgrades upgrade1;
 	bool upgrade1IsActive;
 	public Upgrades upgrade2;
@@ -49,9 +51,14 @@ public class Player : KinematicBody2D
 	float minY;
 	float maxY;
 
+	Sprite mc;
+	Sprite mcMoving;
+	Sprite mcDead;
+
+
 	public void setUpPlayer()
 	{
-		baseMaxHp = 100;
+		baseMaxHp = 200;
 		maxHp = baseMaxHp;
 		currentHp = baseMaxHp;
 		originalHp = baseMaxHp;
@@ -92,7 +99,12 @@ public class Player : KinematicBody2D
 		//Will need to be changed to the actual play area when that's set up
 		areaSize = (ui != null) ? ui.gameSectionSize / 2f : GetViewportRect().Size / 2f;
 
+		mc = GetNode<Sprite>("MC");
+		mcMoving = GetNode<Sprite>("MC_Moving");
+		mcDead = GetNode<Sprite>("MC_Dead");
 
+		mcMoving.Visible = false;
+		mcDead.Visible = false;
 
 		Vector2 viewportSize = GetViewportRect().Size;
 
@@ -120,12 +132,28 @@ public class Player : KinematicBody2D
 
 			Position = new Vector2(Position.x - speed * delta, Position.y);
 
+			mc.Visible = false;
+			mcMoving.Scale = new Vector2(-Math.Abs(mcMoving.Scale.x), mcMoving.Scale.y);
+			mcMoving.Visible = true;
+
 		}
 		else if (Input.IsActionPressed("Right"))
 		{
 			// GD.Print("Right pressed");
 			Position = new Vector2(Position.x + speed * delta, Position.y);
+			mc.Visible = false;
+			mcMoving.Scale = new Vector2(Math.Abs(mcMoving.Scale.x), mcMoving.Scale.y);
+			mcMoving.Visible = true;
 		}
+
+		if (Input.IsActionJustReleased("Left") || Input.IsActionJustReleased("Right"))
+		{
+
+			mc.Visible = true;
+			mcMoving.Visible = false;
+		}
+
+
 
 
 		Position = new Vector2(
@@ -294,6 +322,26 @@ public class Player : KinematicBody2D
 
 	}
 
+	public void killPlayer()
+	{
+		mc.Visible = false;
+		mcMoving.Visible = false;
+		mcDead.Visible = true;
+
+
+		//enemy process stops
+		PackedScene explosionAnimation = GD.Load<PackedScene>("res://Scenes/ExplosionNode.tscn");
+		Node2D a = explosionAnimation.Instance<Node2D>();
+		a.GetChild(0).GetChild<Node2D>(0).GlobalPosition = GlobalPosition;
+		// a.GlobalPosition = head.GlobalPosition;
+		SetProcess(false);
+		//death animation plays
+		AddChild(a);
+
+
+		// AddChild(a);
+		a.GetChild<AnimationPlayer>(0).Play("Explosion");
+	}
 
 	public List<float> getPercentages()
 	{
@@ -309,5 +357,13 @@ public class Player : KinematicBody2D
 		percent.Add(shotCooldownVal);
 		percent.Add(shotSizeVal);
 		return percent;
+	}
+
+	public void restoreHp()
+	{
+		if (currentHp < maxHp)
+		{
+			currentHp += (float)(currentHp * .05);
+		}
 	}
 }

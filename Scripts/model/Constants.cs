@@ -25,4 +25,44 @@ public static class Constants
         RANDOM = 3
     }
 
+    private static readonly string[] Titles = {
+        "Unit", "Mech", "X-", "Neo", "Cyber", "Proto", "RX-", "Omega", "Alpha"
+    };
+
+    private static readonly string[] Names = {
+        "Vortex", "Prime", "Nova", "Raptor", "Titan", "Circuit", "Hex", "Pulse", "Omega", "Falcon"
+    };
+
+    private static readonly Random rng = new Random();
+
+    public static string GetRandomName(Enemy enemy)
+    {
+        // Pick base name
+        string title = Titles[rng.Next(Titles.Length)];
+        string name = Names[rng.Next(Names.Length)];
+
+        // Determine epithet based on stats
+        string epithet = DetermineEpithet(enemy.numOfSegments, enemy.maxHp, enemy.randomPointTime, (int)enemy.damage);
+
+        return $"{title} {name} {epithet}";
+    }
+
+    private static string DetermineEpithet(
+        int segments, float health, float movementInterval, int damageAmount)
+    {
+        // Default epithet
+        string result = "the Standard";
+
+        // Prioritize different aspects
+        if (segments >= 7)  result = "the Long";
+
+        if (damageAmount >= 20) result = "the Damaging";
+
+        if (movementInterval < 1f) result = "the Fast";
+
+        if (health >= 300f) result = "the Durable";
+        
+        return result;
+    }
+
 }

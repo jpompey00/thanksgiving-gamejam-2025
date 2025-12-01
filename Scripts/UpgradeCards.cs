@@ -9,6 +9,9 @@ public class UpgradeCards : Button
     TextureRect textureRect;
     RichTextLabel richTextLabel;
     Panel textBox;
+    Panel textRectPanel;
+    Texture texture;
+    
 
     [Signal]
     public delegate void selectedUpgrade(Upgrades i);
@@ -41,17 +44,30 @@ public class UpgradeCards : Button
     }
 
     public override void _Ready()
-    {   
+    { 
         Connect("pressed", this, nameof(pressedHandler));
 
         textBox = GetNode<Panel>("Panel").GetNode<VBoxContainer>("VBoxContainer")
             .GetNode<Control>("Description").GetNode<Panel>("Text Box");
+        textRectPanel = GetNode<Panel>("Panel").GetNode<VBoxContainer>("VBoxContainer")
+        .GetNode<Control>("Picture").GetNode<Panel>("Panel");
+        textureRect = textRectPanel.GetNode<TextureRect>("TexureRect");
+
+        textureRect.Expand = true;
+        textureRect.StretchMode = TextureRect.StretchModeEnum.ScaleOnExpand;
+        
+
 
         richTextLabel = textBox .GetNode<RichTextLabel>("Description Box");
 
         richTextLabel.BbcodeEnabled = true;
         richTextLabel.BbcodeText = "lorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsum";
+        
+        int val = (int)Math.Round(GD.RandRange(1,5));
+        texture = GD.Load<Texture>($"res://Assets/Art/Icons/Icons_0{val}.png");
 
+        textureRect.Texture = texture;
+ 
 
         //         Buffs buff = new Buffs(Constants.HEALTH, .20f, true);
         // Debuffs debuffs = new Debuffs(Constants.SPEED, 10, false, 2);
@@ -135,6 +151,10 @@ public class UpgradeCards : Button
         if(richTextLabel.RectSize != textBox.RectSize)
         {
             richTextLabel.RectSize = textBox.RectSize;
+        }
+        if(textRectPanel.RectSize != textureRect.RectSize)
+        {
+            textureRect.RectSize = textRectPanel.RectSize;
         }
     }
 

@@ -12,7 +12,7 @@ public class Crosshair : Node2D
 
     bool isLocked = false;
     // Vector2 size;
-
+    public bool isOpeningMessagePopup = false;
 
     bool isOncooldown = false;
     Timer cooldownTimer = new Timer();
@@ -22,6 +22,8 @@ public class Crosshair : Node2D
 
     bool isMouseMode = false;
 
+    SFXManager sfxManager;
+
 
 
     [Signal]
@@ -29,6 +31,7 @@ public class Crosshair : Node2D
     // Called when the node enters the scene tree for the first time.
     public override void _Ready()
     {
+        sfxManager = GetTree().Root.GetNode<Node2D>("Main Scene").GetNode<SFXManager>("SFX Manager");
         scale = Scale;
 
         cooldownTimer.Connect("timeout", this, nameof(onShotCooldown));
@@ -98,9 +101,16 @@ public class Crosshair : Node2D
     {
         if (@event is InputEventMouseButton mb && mb.IsPressed() && !isLocked && !isMouseMode)
         {
+            if (isOpeningMessagePopup)
+            {
+                //emit signal 
+                isOpeningMessagePopup = false;
+                EmitSignal("mouseButtonClicked");
+            }
             // Request pointer lock (will hide cursor and give relative motion)
             Input.MouseMode = Input.MouseModeEnum.Captured;
             isLocked = true;
+            
             //todo: check for the input mode, if the player loses focus, then pause the game
         }
         if (@event is InputEventMouseMotion motion && !isMouseMode)
@@ -139,10 +149,12 @@ public class Crosshair : Node2D
         {
             if (!isOncooldown)
             {
+                sfxManager.playShotSfx();
                 EmitSignal("mouseButtonClicked");
             }
             else
             {
+                sfxManager.playEmptyGun();
                 GD.Print("Shot on cooldown");
             }
         }

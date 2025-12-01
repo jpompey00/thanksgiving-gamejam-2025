@@ -11,6 +11,8 @@ public class GameManager : Node
     public Boolean crosshairOnEnemy;
     public Player player;
     UI ui;
+    Control openingPopUp;
+
     UpgradePopup upgradePopup;
     //needs to come from the player
     // public float playerDamage = 2000f;
@@ -18,12 +20,16 @@ public class GameManager : Node
 
     Boolean playerLost = false;
 
+    SFXManager sfxManager;
+    AudioStreamPlayer explosionController;
+
 
 
     PackedScene enemyPackedScene;
     Timer enemySpawnTimer = new Timer();
 
     // RandomNumberGenerator rng = new RandomNumberGenerator();
+    
 
     [Signal]
     public delegate void lowerEnemyHp(float damage);
@@ -39,16 +45,25 @@ public class GameManager : Node
         enemySpawnTimer.Connect("timeout", this, nameof(onEnemySpawnTimerTimeout));
         enemyPackedScene = GD.Load<PackedScene>("res://Scenes/Enemy.tscn");
 
+        sfxManager = GetTree().Root.GetNode<Node2D>("Main Scene").GetNode<SFXManager>("SFX Manager");
+
         enemy = GetNode<Enemy>("../Enemy");
         enemy.Connect("enemyDead", this, nameof(enemyDefeated));
         crosshair = GetNode<Crosshair>("../Crosshair");
         enemyHead = (Head)enemy.GetChild(0);
         ui = GetTree().Root.GetNode<Node2D>("Main Scene").GetNode<CanvasLayer>("CanvasLayer").GetNode<UI>("UI");
+        openingPopUp = GetTree().Root.GetNode<Node2D>("Main Scene").GetNode<CanvasLayer>("CanvasLayer").GetNode<Control>("Opening Popup");
+        // ui.Visible = false;
+        // crosshair.isOpeningMessagePopup = true;
+        // crosshair.mouseModeToggle();
+
+
         player = GetTree().Root.GetNode<Node2D>("Main Scene").GetNode<Player>("Player");
         player.setUpPlayer();
         upgradePopup = ui.GetNode<UpgradePopup>("UpgradePopup");
 
         upgradePopup.Connect("closePopup", this, nameof(closePopup));
+        
 
         // GD.Print(enemyHead.test());
         enemyHead.Connect("crosshairOnEnemy", this, nameof(crosshairOnEnemyHandler));
@@ -57,10 +72,20 @@ public class GameManager : Node
 
 
         crosshair.setScale(new Vector2(player.shotSize, player.shotSize));
-        // GD.Print(player.shotSize);
-        // GD.Print("Crosshair Scale" + crosshair.getScale());
+
+        explosionController = GetTree().Root.GetNode<Node2D>("Main Scene").GetNode<AudioStreamPlayer>("ExplosionController");
+        ui.recordEnemy(enemy);
+
+    
     }
 
+    // public void startGame()
+    // {
+    //     //make ui visibl
+    //     openingPopUp.Visible = false;
+    //     ui.Visible = true;
+    //     GetTree().Paused = false;
+    // }
     public void crosshairOnEnemyHandler()
     {
         crosshairOnEnemy = true;
@@ -75,14 +100,21 @@ public class GameManager : Node
 
     public void mouseButtonClickedHandler()
     {
+        // if (openingPopUp.Visible)
+        // {
+        //     startGame();
+        //     return;
+        // }
+
         crosshair.shotFired(player.shotCooldown);
+        
 
         if (crosshairOnEnemy)
         {
             GD.Print("********Enemy Hit!***********");
-            EmitSignal("lowerEnemyHp", player.damage);
+            // EmitSignal("lowerEnemyHp", player.damage);
 
-            // EmitSignal("lowerEnemyHp", 1000f);
+            EmitSignal("lowerEnemyHp", 1000f);
             
             //put shot on cooldown
         }
@@ -97,13 +129,18 @@ public class GameManager : Node
     public void playerDamaged(float damage)
     {
         // GD.Print("GAme manager playerDamagedCalled");
+        explosionController.Play();
         EmitSignal(nameof(playerHit), damage);
 
     }
 
+
+
     public void enemyDefeated()
     {
         GD.Print("Enemy's been defeated");
+        // enemyExplosionsSfx();
+        // enemyExplosionEffect();
         //handled the giving upgrade, applying it, and updating existing upgrades
         //should run first, should delete any expiring upgrades
 
@@ -121,6 +158,7 @@ public class GameManager : Node
     {
         GD.Print("enemy spawn");
         enemy = enemyPackedScene.Instance<Enemy>();
+      
         //segments - 1 - 8
         //health -> some forumla based off the players stats or upgrades
         //movement interval -> lower the faster
@@ -131,6 +169,7 @@ public class GameManager : Node
 
         // enemy.instantiationParams();
         createEnemyStats(enemy);
+        
         //between 300 - 700 and 50 and 300
         // enemy.Position = new Vector2(510, 130);
         enemy.Position = new Vector2(
@@ -143,6 +182,7 @@ public class GameManager : Node
 
 
         GetTree().Root.GetNode<Node2D>("Main Scene").AddChild(enemy);
+        ui.recordEnemy(enemy);
         Color color = new Color(GD.Randf(), GD.Randf(), GD.Randf());
 		enemyHead.SelfModulate = color;
 		enemyHead.GetNode<Node2D>("Segments").Modulate = color;
@@ -221,6 +261,7 @@ public class GameManager : Node
 
     public void closePopup(Upgrades upgrades)
     {
+        sfxManager.playConfirm();
         level += 1;
         giveUpgrade(upgrades);
         upgradePopup.clearPopup();
@@ -230,6 +271,7 @@ public class GameManager : Node
         increasePoints();
         //update crosshair
         crosshair.setScale(new Vector2(player.shotSize, player.shotSize));
+        player.restoreHp();
         enemySpawnTimer.Start(2f);
     }
     public void giveUpgrade(Upgrades upgrades)
@@ -310,11 +352,13 @@ public class GameManager : Node
     public override void _Process(float delta)
     {
         if (ui != null)
-        {
+        {   
+            ui.playerHealth.MaxValue = player.baseMaxHp;
             ui.playerHealth.Value = player.currentHp;
             ui.setPoints(points, level);
             // ui.recordPlayerChanges(player.currentHp, player.damage, player.speed, player.shotCooldown);
             ui.recordPlayerChanges(player.getPercentages());
+            
             // GD.Print("ui not null in GM");
         }
 
@@ -322,9 +366,11 @@ public class GameManager : Node
         if (player.currentHp <= 0 && !playerLost)
         {
             playerLost = true;
+            player.killPlayer();
             GD.Print("*****Player Loses*******");
             enemy.SetProcess(false);
             player.SetProcess(false);
+            
         }
 
     }

@@ -1,10 +1,13 @@
-[gd_scene load_steps=4 format=2]
+[gd_scene load_steps=7 format=2]
 
 [ext_resource path="res://Scripts/Player.cs" type="Script" id=1]
 [ext_resource path="res://Assets/Placeholder/player.png" type="Texture" id=2]
+[ext_resource path="res://Assets/Art/Main Character/Shooting.png" type="Texture" id=3]
+[ext_resource path="res://Assets/Art/Main Character/Shooting_Moving.png" type="Texture" id=4]
+[ext_resource path="res://Assets/Art/Main Character/Dead.png" type="Texture" id=5]
 
 [sub_resource type="RectangleShape2D" id=1]
-extents = Vector2( 11, 21.5 )
+extents = Vector2( 6.25, 18.25 )
 
 [node name="Player" type="KinematicBody2D"]
 position = Vector2( 435, 284 )
@@ -13,8 +16,28 @@ collision_mask = 2
 script = ExtResource( 1 )
 
 [node name="Sprite" type="Sprite" parent="."]
+visible = false
 texture = ExtResource( 2 )
 
+[node name="MC" type="Sprite" parent="."]
+modulate = Color( 0.431373, 0.494118, 0.682353, 1 )
+position = Vector2( 1, 0 )
+scale = Vector2( 0.0582098, 0.0582098 )
+texture = ExtResource( 3 )
+
+[node name="MC_Moving" type="Sprite" parent="."]
+modulate = Color( 0.431373, 0.494118, 0.682353, 1 )
+position = Vector2( 1.00001, 1.4782e-05 )
+scale = Vector2( 0.0817695, 0.0817695 )
+texture = ExtResource( 4 )
+offset = Vector2( 85.6064, -61.1477 )
+
+[node name="MC_Dead" type="Sprite" parent="."]
+modulate = Color( 0.431373, 0.494118, 0.682353, 1 )
+position = Vector2( 1, 10 )
+scale = Vector2( 0.0384819, 0.0400139 )
+texture = ExtResource( 5 )
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2( 0, 0.5 )
+position = Vector2( 1, 0 )
 shape = SubResource( 1 )

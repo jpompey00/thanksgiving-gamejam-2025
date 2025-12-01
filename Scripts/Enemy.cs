@@ -7,15 +7,16 @@ using System.Collections.Generic;
 public class Enemy : Node2D
 {
 	//paramers set on instantiation, make a function
-	int numOfSegments = 5;
+	public int numOfSegments = 5;
 	// [Export]
 	// float lerpWeight = 0.85f; //higher the number the faster it moves
 	float lerpWeight;
 	float[] lerpRange = { 0.35f, 1f };
+	public float maxHp;
 	public float health = 100f;
-	float randomPointTime = 2;
+	public float randomPointTime = 2;
 	int shootingStyle = 3;
-	float damage = 10f;
+	public float damage = 10f;
 
 	//set paramters for range for lerpWeight
 	//set parameter for shooting style w/ fireball
@@ -37,6 +38,7 @@ public class Enemy : Node2D
 
 	PackedScene fireballPackedScene;
 	PackedScene segmentPackedScene;
+	PackedScene explosionAnimation;
 
 	//these are going to change to their own objects with their own scripts
 	List<Sprite> listOfSegments = new List<Sprite>();
@@ -54,7 +56,7 @@ public class Enemy : Node2D
 	Boolean isProjectileOnCooldown = false;
 	Timer projectileTimer = new Timer();
 	float projectileCooldownTime = 2;
-	float[] projectileRange = {10,10};
+	public float[] projectileRange = {10,10};
 	Boolean isFirstProjectile = true;
 
 	[Export]
@@ -84,6 +86,7 @@ public class Enemy : Node2D
             this.projectileRange = new float[] {10,10};
         }
 		this.health = health;
+		this.maxHp = health;
 		this.randomPointTime = movementInterval;
 		this.shootingStyle = shootingStyle;
 		this.damage = damageAmount;
@@ -93,16 +96,20 @@ public class Enemy : Node2D
 
 	}
 
+	
+
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
 
 		// health = 100f;
+		maxHp = health;
 		fireballPackedScene = GD.Load<PackedScene>("res://Scenes/Fireball.tscn");
 		segmentPackedScene = GD.Load<PackedScene>("res://Scenes/Segment.tscn");
+		explosionAnimation = GD.Load<PackedScene>("res://Scenes/ExplosionNode.tscn");
 		head = GetNode<Head>("Head");
 		healthBar = head.GetNode<ProgressBar>("HealthBar");
-
+		healthBar.MaxValue = maxHp;
 
 		if (GetNode<GameManager>("../Game Manager") != null)
 		{
@@ -182,7 +189,7 @@ public class Enemy : Node2D
 				projectileTimer.Start(1.5f);
 				isFirstProjectile = false;
             }
-
+		
 		healthBar.Value = health;
 		if (!isRandomPointOnCooldown)
 		{
@@ -308,13 +315,28 @@ public class Enemy : Node2D
 		{
 			GD.Print("Enemy dead");
 			//enemy process stops
+			Node2D a = explosionAnimation.Instance<Node2D>();
+			a.GetChild(0).GetChild<Node2D>(0).GlobalPosition = head.GlobalPosition;
+			// a.GlobalPosition = head.GlobalPosition;
 			SetProcess(false);
 			//death animation plays
+			AddChild(a);
+			
+			
+			// AddChild(a);
+			a.GetChild<AnimationPlayer>(0).Connect("animation_finished", this, nameof(deathAnimationDone));
+			a.GetChild<AnimationPlayer>(0).Play("Explosion");
 			//explodes w/ alot of explosions like metal slug
-			EmitSignal(nameof(enemyDead));
-			QueueFree();
+
 		}
 	}
+
+
+	public void deathAnimationDone(String name)
+    {
+		EmitSignal(nameof(enemyDead));
+		QueueFree();
+    }
 
 	//Signal Handlers
 	public void onRandomPointTimerTimeout()
