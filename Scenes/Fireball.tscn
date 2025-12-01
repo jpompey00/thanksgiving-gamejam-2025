@@ -4,7 +4,7 @@
 [ext_resource path="res://Scripts/Fireball.cs" type="Script" id=2]
 
 [sub_resource type="RectangleShape2D" id=1]
-extents = Vector2( 5, 4.79167 )
+extents = Vector2( 2.91667, 3.125 )
 
 [node name="Fireball" type="Node2D"]
 z_index = 5
@@ -19,4 +19,5 @@ collision_layer = 2
 collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Fireball/Area2D"]
+position = Vector2( 0, 0.208333 )
 shape = SubResource( 1 )

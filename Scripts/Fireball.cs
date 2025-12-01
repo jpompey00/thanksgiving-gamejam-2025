@@ -86,7 +86,7 @@ public class Fireball : Node2D
                 if (travelDir == Vector2.Zero)
                     travelDir = (target - GlobalPosition).Normalized();
 
-                GlobalPosition += travelDir * speed;
+                GlobalPosition += travelDir * speed * 60 * delta;
                 break;
 
             case 3: // Random re-assign shooting style
@@ -100,7 +100,7 @@ public class Fireball : Node2D
                 if (travelDir == Vector2.Zero)
                     travelDir = (target - GlobalPosition).Normalized();
 
-                GlobalPosition += travelDir * speed;
+                GlobalPosition += travelDir * speed * 60 * delta ;
                 break;
         }
 

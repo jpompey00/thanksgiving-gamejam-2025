@@ -67,7 +67,7 @@ public class Player : KinematicBody2D
 		originalSpeed = baseSpeed;
 		speed = baseSpeed;
 
-		baseDamage = 10;
+		baseDamage = 15;
 		originalDamage = baseDamage;
 		damage = baseDamage;
 
