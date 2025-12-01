@@ -112,9 +112,9 @@ public class GameManager : Node
         if (crosshairOnEnemy)
         {
             GD.Print("********Enemy Hit!***********");
-            // EmitSignal("lowerEnemyHp", player.damage);
+            EmitSignal("lowerEnemyHp", player.damage);
 
-            EmitSignal("lowerEnemyHp", 1000f);
+            // EmitSignal("lowerEnemyHp", 1000f);
             
             //put shot on cooldown
         }
