@@ -7,7 +7,7 @@
 [ext_resource path="res://Assets/Art/Main Character/Dead.png" type="Texture" id=5]
 
 [sub_resource type="RectangleShape2D" id=1]
-extents = Vector2( 6.25, 18.25 )
+extents = Vector2( 3.125, 18.25 )
 
 [node name="Player" type="KinematicBody2D"]
 position = Vector2( 435, 284 )
@@ -39,5 +39,4 @@ scale = Vector2( 0.0384819, 0.0400139 )
 texture = ExtResource( 5 )
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2( 1, 0 )
 shape = SubResource( 1 )

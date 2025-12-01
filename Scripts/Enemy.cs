@@ -83,7 +83,7 @@ public class Enemy : Node2D
 		}
 		if(projectileRange == null)
         {
-            this.projectileRange = new float[] {10,10};
+            this.projectileRange = new float[] {2,10};
         }
 		this.health = health;
 		this.maxHp = health;
