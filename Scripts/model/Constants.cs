@@ -15,8 +15,14 @@ public static class Constants
     public const string DAMAGE_TEXT = "damage";
     public const string SHOT_COOLDOWN_TEXT = "shot cooldown";
     public const string SHOT_SIZE_TEXT = "shot size";
-    
+
     public static List<String> statList = new List<string>(){HEALTH, SPEED, DAMAGE, SHOT_COOLDOWN};
  
+    public enum SHOOTING_STYLE
+    {
+        MOVETO = 1,
+        LERP = 2,
+        RANDOM = 3
+    }
 
 }

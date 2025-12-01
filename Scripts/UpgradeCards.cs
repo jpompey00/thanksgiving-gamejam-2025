@@ -32,6 +32,7 @@ public class UpgradeCards : Button
         setUpgrades(upgrades);
         // GD.Print($"upgrade set: {upgrade.buffs.stat}");
         setText();
+        
     }
     
     public void pressedHandler()
@@ -49,7 +50,8 @@ public class UpgradeCards : Button
         richTextLabel = textBox .GetNode<RichTextLabel>("Description Box");
 
         richTextLabel.BbcodeEnabled = true;
-        richTextLabel.BbcodeText = "[color=red] red [/color]";
+        richTextLabel.BbcodeText = "lorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsumlorem ipsum";
+
 
         //         Buffs buff = new Buffs(Constants.HEALTH, .20f, true);
         // Debuffs debuffs = new Debuffs(Constants.SPEED, 10, false, 2);
@@ -78,23 +80,37 @@ public class UpgradeCards : Button
 		}
     }
 
-
     public string mapValues(Debuffs debuffs = null, Buffs buffs = null)
     {
         float value = 0;
         bool isMulitplicative = false;
         string result = "";
         if (debuffs != null)
-        {
+        {  
             value = debuffs.value;
             isMulitplicative = debuffs.isMulitplicative;
-            result = "-";
+            if(debuffs.stat == Constants.SHOT_COOLDOWN)
+            {
+                result = "+";   
+            }
+            else
+            {
+                result = "-";
+            }
+  
         }
         else if(buffs != null)
         {
             value = buffs.value;
             isMulitplicative = buffs.isMulitplicative;
-            result = "+";
+            if(buffs.stat == Constants.SHOT_COOLDOWN)
+            {
+                result = "-";   
+            }
+            else
+            {
+                result = "+";
+            }
         }
 
         if (isMulitplicative)
@@ -116,7 +132,10 @@ public class UpgradeCards : Button
     }
     public override void _Process(float delta)
     {
-        
+        if(richTextLabel.RectSize != textBox.RectSize)
+        {
+            richTextLabel.RectSize = textBox.RectSize;
+        }
     }
 
 }

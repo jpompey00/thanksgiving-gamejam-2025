@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 
 public class GameManager : Node
 {
@@ -13,7 +14,7 @@ public class GameManager : Node
     UpgradePopup upgradePopup;
     //needs to come from the player
     // public float playerDamage = 2000f;
-    
+    int level = 1;
 
     Boolean playerLost = false;
 
@@ -79,8 +80,9 @@ public class GameManager : Node
         if (crosshairOnEnemy)
         {
             GD.Print("********Enemy Hit!***********");
-            // EmitSignal("lowerEnemyHp", player.damage);
-            EmitSignal("lowerEnemyHp", 1000f);
+            EmitSignal("lowerEnemyHp", player.damage);
+
+            // EmitSignal("lowerEnemyHp", 1000f);
             
             //put shot on cooldown
         }
@@ -119,8 +121,21 @@ public class GameManager : Node
     {
         GD.Print("enemy spawn");
         enemy = enemyPackedScene.Instance<Enemy>();
-        enemy.instantiationParams();
-        enemy.Position = new Vector2(510, 130);
+        //segments - 1 - 8
+        //health -> some forumla based off the players stats or upgrades
+        //movement interval -> lower the faster
+        //shooting style -> 1,2,3
+        //damage amount -> based on player
+
+
+
+        // enemy.instantiationParams();
+        createEnemyStats(enemy);
+        //between 300 - 700 and 50 and 300
+        // enemy.Position = new Vector2(510, 130);
+        enemy.Position = new Vector2(
+            (int)GD.RandRange(300,700), (int)GD.RandRange(50,300)
+        );
         enemyHead = (Head)enemy.GetChild(0);
         enemy.Connect("enemyDead", this, nameof(enemyDefeated));
         enemyHead.Connect("crosshairOnEnemy", this, nameof(crosshairOnEnemyHandler));
@@ -128,6 +143,45 @@ public class GameManager : Node
 
 
         GetTree().Root.GetNode<Node2D>("Main Scene").AddChild(enemy);
+        Color color = new Color(GD.Randf(), GD.Randf(), GD.Randf());
+		enemyHead.SelfModulate = color;
+		enemyHead.GetNode<Node2D>("Segments").Modulate = color;
+    }
+
+    public void createEnemyStats(Enemy enemy)
+    {
+        int segments;
+        // float lerpRangMin;
+        // float lerpRangeMax;
+        float health;
+        float movementInterval;
+        int shootingStyle;
+        int damageAmount;
+        float projectileSpeedMin;
+        float projectileSpeedMax;
+        float projectileCooldownTime;
+
+        segments = (int)Math.Round(GD.RandRange(1,8));
+        GD.Randomize();
+        // lerpRangMin()
+        movementInterval = (float)Math.Abs(Math.Round(GD.RandRange(0.75 , 4)) 
+            - (level > 4 ? 1 : 0) - (level > 8 ? 1 : 0) - (level > 16 ? 1 : 0));
+        GD.Randomize();
+        health = (float)((100 * level) + (Math.Round(GD.Randf()) * (player.damage / 4) 
+            + movementInterval > 2 ? (10 * movementInterval) : 0));
+        GD.Randomize();
+        shootingStyle = (int)Math.Round(GD.Randf());
+        GD.Randomize();
+        // damageAmount = (int) (10 + (level + 2) + (movementInterval > 3 ? 4 : 0 ) + Math.Abs(player.baseSpeed / 22));
+        projectileCooldownTime = 2 + (movementInterval <= 2 ? (0-movementInterval) : 0); 
+        projectileSpeedMin = (float) GD.RandRange(10,20);
+        projectileSpeedMax = (float) GD.RandRange(projectileSpeedMin+1, projectileSpeedMin + 3);
+        damageAmount = (int)Mathf.Round((5 + level * 2f) * 
+            Mathf.Clamp(1f + ((projectileCooldownTime - 1f) * 0.4f), 0.7f, 1.5f) * Mathf.Clamp(1f + ((2f - movementInterval) * 0.25f), 0.7f, 1.3f));
+
+       enemy.instantiationParams(segments, null, health, movementInterval, 
+        shootingStyle, damageAmount, 
+            new float[]{projectileSpeedMin, projectileSpeedMax}, projectileCooldownTime);
     }
 
     public void onEnemySpawnTimerTimeout()
@@ -167,6 +221,7 @@ public class GameManager : Node
 
     public void closePopup(Upgrades upgrades)
     {
+        level += 1;
         giveUpgrade(upgrades);
         upgradePopup.clearPopup();
         upgradePopup.Visible = false;
@@ -227,9 +282,23 @@ public class GameManager : Node
         double debuffValDouble = isMulitplicativeDebuffs 
             ? GD.RandRange(0.05, 0.15) : Math.Round(GD.RandRange(2, 10));
         float debuffValFloat = (float)Math.Round(debuffValDouble, 2);
-
+        
        Buffs buffs = new Buffs(statToBuff, buffValueFloat, isMulitplicativeBuffs);
        Debuffs debuffs = new Debuffs(statToDebuff,debuffValFloat, isMulitplicativeDebuffs, turns);
+        if(buffs.stat == Constants.SHOT_COOLDOWN)
+        {
+            if (!buffs.isMulitplicative)
+            {   //flat increases on shot cooldown are bad.
+                buffs.value = (float)GD.RandRange(0.25, 0.4);
+            }
+        }
+       if(debuffs.stat == Constants.SHOT_COOLDOWN)
+        {
+            if (!debuffs.isMulitplicative)
+            {   //flat increases on shot cooldown are bad.
+                debuffs.value = (float)GD.RandRange(0.05, 0.15);
+            }
+        }
        Upgrades upgrades = new Upgrades(buffs, debuffs);
 
        return upgrades;  
@@ -243,7 +312,7 @@ public class GameManager : Node
         if (ui != null)
         {
             ui.playerHealth.Value = player.currentHp;
-            ui.setPoints(points);
+            ui.setPoints(points, level);
             // ui.recordPlayerChanges(player.currentHp, player.damage, player.speed, player.shotCooldown);
             ui.recordPlayerChanges(player.getPercentages());
             // GD.Print("ui not null in GM");

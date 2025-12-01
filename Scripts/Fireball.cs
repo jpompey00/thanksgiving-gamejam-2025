@@ -9,13 +9,13 @@ public class Fireball : Node2D
     float lerpWeight = 0.01f;
     float speed = 10f;
     public float damage = 10;
-    public int shootingStyle {get;set;}
-    public Vector2 target {get;set;}
+    public int shootingStyle { get; set; }
+    public Vector2 target { get; set; }
 
     //no need to access
     private Vector2 targetYMod;
     private Area2D area2D;
- 
+
     RandomNumberGenerator rng = new RandomNumberGenerator();
 
 
@@ -46,7 +46,7 @@ public class Fireball : Node2D
         area2D.Connect("body_entered", this, nameof(onBodyEntered));
         // GlobalPosition = GlobalPosition.LinearInterpolate(new Vector2(500, 500), .01f);
     }
-
+    private Vector2 travelDir = Vector2.Zero;
     //  // Called every frame. 'delta' is the elapsed time since the previous frame.
     public override void _Process(float delta)
     {
@@ -60,23 +60,48 @@ public class Fireball : Node2D
         //moves withot slowing
         // GlobalPosition = GlobalPosition.MoveToward(targetYMod,speed);
 
+        // switch (shootingStyle)
+        // {
+
+        //     case 2: //lerp
+        //     GlobalPosition = GlobalPosition.LinearInterpolate(targetYMod, lerpWeight);
+        //     break;
+
+        //     case 3: //random
+        //     rng.Randomize();
+        //     int res = (int)Math.Round(rng.Randf());
+        //     shootingStyle = res == 0 ? 1 : 2;
+        //     GD.Print("Result : " + res + (shootingStyle == 1 ? " MoveTo" : " Lerp"));
+        //     break;
+
+        //     default: //moveto 1 or any other
+        //     GlobalPosition = GlobalPosition.MoveToward(targetYMod,speed);
+        //     break;
+        // }
+
+
         switch (shootingStyle)
         {
+            case 2: // Lerp = “track once, then continue straight”
+                if (travelDir == Vector2.Zero)
+                    travelDir = (target - GlobalPosition).Normalized();
 
-            case 2: //lerp
-            GlobalPosition = GlobalPosition.LinearInterpolate(targetYMod, lerpWeight);
-            break;
+                GlobalPosition += travelDir * speed;
+                break;
 
-            case 3: //random
-            rng.Randomize();
-            int res = (int)Math.Round(rng.Randf());
-            shootingStyle = res == 0 ? 1 : 2;
-            GD.Print("Result : " + res + (shootingStyle == 1 ? " MoveTo" : " Lerp"));
-            break;
+            case 3: // Random re-assign shooting style
+                rng.Randomize();
+                int res = (int)Math.Round(rng.Randf());
+                shootingStyle = res == 0 ? 1 : 2;
+                GD.Print("Result : " + res + (shootingStyle == 1 ? " MoveTo" : " Lerp"));
+                break;
 
-            default: //moveto 1 or any other
-            GlobalPosition = GlobalPosition.MoveToward(targetYMod,speed);
-            break;
+            default: // MoveTo = also “track once, then go straight”
+                if (travelDir == Vector2.Zero)
+                    travelDir = (target - GlobalPosition).Normalized();
+
+                GlobalPosition += travelDir * speed;
+                break;
         }
 
         if (GlobalPosition.x > 1024
@@ -92,7 +117,7 @@ public class Fireball : Node2D
     public void onBodyEntered(Node node)
     {
         // GD.Print("Body " + node.Name);
-        if(node.Name == "Player")
+        if (node.Name == "Player")
         {
             GD.Print("Player Hit");
             EmitSignal("playerHit", damage);

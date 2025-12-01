@@ -51,6 +51,12 @@ public class Enemy : Node2D
 	Timer invincibilityTimer = new Timer();
 	float invincibilityCooldownTime = 1.5f;
 
+	Boolean isProjectileOnCooldown = false;
+	Timer projectileTimer = new Timer();
+	float projectileCooldownTime = 2;
+	float[] projectileRange = {10,10};
+	Boolean isFirstProjectile = true;
+
 	[Export]
 	Boolean isInvincible = false;
 	[Signal]
@@ -63,17 +69,28 @@ public class Enemy : Node2D
 		float health = 100f,
 		float movementInterval = 2,
 		int shootingStyle = 1,
-		int damageAmount = 10)
+		int damageAmount = 10,
+		float[] projectileRange = null,
+		 float projectileCooldownTime = 2)
 	{
 		this.numOfSegments = segments;
-		if (lerpRange != null)
+		if (lerpRange == null)
 		{
-			this.lerpRange = new float[] { 0.56f, 0.85f };
+			// this.lerpRange = new float[] { 0.56f, 0.85f };
+			this.lerpRange = new float[] { 0.35f, 1f };
 		}
+		if(projectileRange == null)
+        {
+            this.projectileRange = new float[] {10,10};
+        }
 		this.health = health;
 		this.randomPointTime = movementInterval;
 		this.shootingStyle = shootingStyle;
 		this.damage = damageAmount;
+		this.projectileCooldownTime = projectileCooldownTime;
+
+		// segments
+
 	}
 
 	// Called when the node enters the scene tree for the first time.
@@ -111,6 +128,7 @@ public class Enemy : Node2D
 		spawnSegments();
 
 
+
 		Godot.Collections.Array arr = head.GetNode<Node2D>("Segments").GetChildren();
 
 
@@ -134,7 +152,6 @@ public class Enemy : Node2D
 
 
 
-		
 		randomPoint = new Vector2(rng.RandfRange(playAreaPos.x, playAreaPos.x + playAreaSize.x), rng.RandfRange(playAreaPos.y, playerZonePos.y));
 		randomPointTimer.Connect("timeout", this, nameof(onRandomPointTimerTimeout));
 		AddChild(randomPointTimer);
@@ -143,6 +160,9 @@ public class Enemy : Node2D
 		AddChild(invincibilityTimer);
 		invincibilityTimer.Connect("timeout", this, nameof(onInivncibilityTimerTimeout));
 		invincibilityTimer.WaitTime = invincibilityCooldownTime;
+
+		AddChild(projectileTimer);
+		projectileTimer.Connect("timeout", this, nameof(onProjectileCooldown));
 
 	}
 
@@ -155,17 +175,32 @@ public class Enemy : Node2D
 
 		invincibilityBlink(delta);
 
+		 if (isFirstProjectile)
+            {
+                // shootProjectile();
+				isProjectileOnCooldown = true;
+				projectileTimer.Start(1.5f);
+				isFirstProjectile = false;
+            }
 
 		healthBar.Value = health;
 		if (!isRandomPointOnCooldown)
 		{
-			shootProjectile();
+           
+			// shootProjectile();
 			randomPoint = new Vector2(rng.RandfRange(playAreaPos.x, playAreaPos.x + playAreaSize.x), rng.RandfRange(playAreaPos.y, playerZonePos.y));
 			isRandomPointOnCooldown = true;
-			randomPointTimer.Start(1);
+			randomPointTimer.Start(randomPointTime);
 
 			// GD.Print($"Clamps: minX {playAreaPos.x}, max X{playAreaPos.x + playAreaSize.x} | minY: {playAreaPos.y}, maxY{playerZonePos.y}");
 		}
+
+        if (!isProjectileOnCooldown)
+        {
+            shootProjectile();
+			isProjectileOnCooldown = true;
+			projectileTimer.Start(projectileCooldownTime);
+        }
 
 		lerpWeight = rng.RandfRange(lerpRange[0], lerpRange[1]);
 		head.GlobalPosition = head.GlobalPosition.LinearInterpolate(randomPoint, lerpWeight * delta);
@@ -188,6 +223,12 @@ public class Enemy : Node2D
 
 	}
 
+
+	public void onProjectileCooldown()
+    {
+        isProjectileOnCooldown = false;
+		projectileTimer.Stop();
+    }
 
 
 	public void spawnSegments()
@@ -219,8 +260,15 @@ public class Enemy : Node2D
 
 		//todo: have these edited and changing
 		fireball.Scale = new Vector2(2, 2);
+		// bool makebig = true;
+		if(Math.Round(GD.Randf()* 5) % 5 == 0) //1 5 chance for big fireball
+        {	
+			GD.Print("1 and 5");
+            fireball.Scale = new Vector2(1,1) * (int)GD.RandRange(3,5);
+        }
+		GD.Print($"Target " + targetPoint);
 		float projectileLerpWeight = 0.01f;
-		float projectileSpeed = 10f;
+		float projectileSpeed = (float)GD.RandRange(projectileRange[0], projectileRange[1]);
 		fireball.instantiationParams(projectileLerpWeight, projectileSpeed, damage, shootingStyle, targetPoint);
 
 		if (gameManager != null) fireball.Connect("playerHit", gameManager, "playerDamaged");
@@ -330,8 +378,8 @@ public class Enemy : Node2D
 	//if cooldown time is shorter than its default value, it will need to be 
 	//set to the cooldown time.
 	public void setInvincibilityTime(float time)
-    {
-        invincibilityCooldownTime = time;
-    }
+	{
+		invincibilityCooldownTime = time;
+	}
 
 }

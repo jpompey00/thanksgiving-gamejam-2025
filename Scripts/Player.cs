@@ -195,7 +195,7 @@ public class Player : KinematicBody2D
 				damage = isMulitplicative ? damage -= value * baseDamage : damage = baseDamage - value;
 				break;
 			case Constants.SHOT_COOLDOWN:
-				shotCooldown = isMulitplicative ? shotCooldown -= value * baseShotCooldown : shotCooldown = baseShotCooldown - value;
+				shotCooldown = isMulitplicative ? shotCooldown += value * baseShotCooldown : shotCooldown = baseShotCooldown + value;
 				break;
 			//add more
 			default:
@@ -227,7 +227,7 @@ public class Player : KinematicBody2D
 				damage = baseDamage;
 				break;
 			case Constants.SHOT_COOLDOWN:
-				baseShotCooldown = isMulitplicative ? baseShotCooldown += baseShotCooldown * value : baseShotCooldown + value;
+				baseShotCooldown = isMulitplicative ? baseShotCooldown -= baseShotCooldown * value : baseShotCooldown - value;
 				shotCooldown = baseShotCooldown;
 				break;
 			//add more

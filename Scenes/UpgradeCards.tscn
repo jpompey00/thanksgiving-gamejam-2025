@@ -70,7 +70,9 @@ mouse_filter = 2
 custom_styles/panel = SubResource( 1 )
 
 [node name="Description Box" type="RichTextLabel" parent="Panel/VBoxContainer/Description/Text Box"]
-margin_right = 83.0
+margin_left = 5.0
+margin_top = 5.0
+margin_right = 78.0
 margin_bottom = 101.0
 mouse_filter = 2
 theme = ExtResource( 2 )

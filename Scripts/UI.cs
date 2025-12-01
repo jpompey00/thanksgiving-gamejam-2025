@@ -50,9 +50,9 @@ public class UI : Control
     }
 
 
-    public void setPoints(int points)
+    public void setPoints(int points, int level)
     {
-        pointsLabel.Text = $"Points:\n{points}";
+        pointsLabel.Text = $"Points:\n{points}\nLevel:{level}";
     }
 
     public void recordPlayerChanges(List<float> list)
