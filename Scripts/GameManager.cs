@@ -10,6 +10,7 @@ public class GameManager : Node
     public Boolean crosshairOnEnemy;
     public Player player;
     UI ui;
+    UpgradePopup upgradePopup;
     //needs to come from the player
     // public float playerDamage = 2000f;
     
@@ -44,6 +45,9 @@ public class GameManager : Node
         ui = GetTree().Root.GetNode<Node2D>("Main Scene").GetNode<CanvasLayer>("CanvasLayer").GetNode<UI>("UI");
         player = GetTree().Root.GetNode<Node2D>("Main Scene").GetNode<Player>("Player");
         player.setUpPlayer();
+        upgradePopup = ui.GetNode<UpgradePopup>("UpgradePopup");
+
+        upgradePopup.Connect("closePopup", this, nameof(closePopup));
 
         // GD.Print(enemyHead.test());
         enemyHead.Connect("crosshairOnEnemy", this, nameof(crosshairOnEnemyHandler));
@@ -75,7 +79,8 @@ public class GameManager : Node
         if (crosshairOnEnemy)
         {
             GD.Print("********Enemy Hit!***********");
-            EmitSignal("lowerEnemyHp", player.damage);
+            // EmitSignal("lowerEnemyHp", player.damage);
+            EmitSignal("lowerEnemyHp", 1000f);
             
             //put shot on cooldown
         }
@@ -103,13 +108,11 @@ public class GameManager : Node
         //does the recalculation and application of buffs
         player.stageOver();
         //generates and gives the new set to players
-        giveUpgrade();
 
-        increasePoints();
+        //this needs to pause the game
+        showPopup();
 
-        //update crosshair
-        crosshair.setScale(new Vector2(player.shotSize, player.shotSize));
-        enemySpawnTimer.Start(2f);
+        //call closePopup next
     }
 
     public void spawnEnemy()
@@ -148,17 +151,43 @@ public class GameManager : Node
         points += 100;
     }
 
-    public void giveUpgrade()
+
+    public void showPopup()
+    {
+        crosshair.mouseModeToggle();
+        player.SetProcess(false);
+        upgradePopup.populatePopup(generateRandomUpgrade());
+        upgradePopup.populatePopup(generateRandomUpgrade());
+        upgradePopup.populatePopup(generateRandomUpgrade());
+        
+       upgradePopup.Visible = true;
+
+    }
+
+
+    public void closePopup(Upgrades upgrades)
+    {
+        giveUpgrade(upgrades);
+        upgradePopup.clearPopup();
+        upgradePopup.Visible = false;
+        crosshair.mouseModeToggle();
+        player.SetProcess(true);
+        increasePoints();
+        //update crosshair
+        crosshair.setScale(new Vector2(player.shotSize, player.shotSize));
+        enemySpawnTimer.Start(2f);
+    }
+    public void giveUpgrade(Upgrades upgrades)
     {
 
-        Buffs buff = new Buffs(Constants.HEALTH, .20f, true);
-        Debuffs debuffs = new Debuffs(Constants.SPEED, .15F, true, 2);
-        Upgrades testUpgrade = new Upgrades(buff, debuffs);
+        // Buffs buff = new Buffs(Constants.HEALTH, .20f, true);
+        // Debuffs debuffs = new Debuffs(Constants.SPEED, .15F, true, 2);
+        // Upgrades testUpgrade = new Upgrades(buff, debuffs);
         
+        
+        // Upgrades upgrades = null; 
 
-
-        Upgrades upgrades = generateRandomUpgrade();
-        GD.Print($"Upgrade generated: buff ({upgrades.buffs.stat}, {upgrades.buffs.value}) | debuff ({upgrades.debuffs.stat}, {upgrades.debuffs.value})");
+        // GD.Print($"Upgrade generated: buff ({upgrades.buffs.stat}, {upgrades.buffs.value}) | debuff ({upgrades.debuffs.stat}, {upgrades.debuffs.value})");
         //sets the upgrades
         player.setUpgrade(upgrades);
         //does the first turn application

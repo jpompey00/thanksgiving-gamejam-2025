@@ -20,6 +20,8 @@ public class Crosshair : Node2D
 
     Color originalColor;
 
+    bool isMouseMode = false;
+
 
 
     [Signal]
@@ -53,6 +55,26 @@ public class Crosshair : Node2D
         Position = areaSize;
     }
 
+    public void mouseModeToggle()
+    {
+        isMouseMode = !isMouseMode;
+        if (!isMouseMode)
+        {
+            //hide cursor
+            Visible = true;
+            isLocked = false;
+            //release mouse
+            Input.MouseMode = Input.MouseModeEnum.Captured;
+        }
+        else
+        {
+            //show cursor
+            Visible = false;
+            Input.MouseMode = Input.MouseModeEnum.Visible;
+            //capture mouse
+        }
+    }
+
     public void shotFired(float shotCooldown)
     { //start a timer
       //handle if cooldown timer is 0
@@ -74,14 +96,14 @@ public class Crosshair : Node2D
 
     public override void _Input(InputEvent @event)
     {
-        if (@event is InputEventMouseButton mb && mb.IsPressed() && !isLocked)
+        if (@event is InputEventMouseButton mb && mb.IsPressed() && !isLocked && !isMouseMode)
         {
             // Request pointer lock (will hide cursor and give relative motion)
             Input.MouseMode = Input.MouseModeEnum.Captured;
             isLocked = true;
             //todo: check for the input mode, if the player loses focus, then pause the game
         }
-        if (@event is InputEventMouseMotion motion)
+        if (@event is InputEventMouseMotion motion && !isMouseMode)
         {
             // Move crosshair using *relative* mouse motion
             Position += motion.Relative;
@@ -113,7 +135,7 @@ public class Crosshair : Node2D
             rtl.Text = $"{Position.x},{Position.y}";
         }
 
-        if (@event is InputEventMouseButton mouseButton && mouseButton.IsActionPressed("LClick"))
+        if (@event is InputEventMouseButton mouseButton && mouseButton.IsActionPressed("LClick") && !isMouseMode)
         {
             if (!isOncooldown)
             {

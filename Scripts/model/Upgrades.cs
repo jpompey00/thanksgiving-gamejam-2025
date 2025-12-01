@@ -1,4 +1,4 @@
-public class Upgrades
+public class Upgrades : Godot.Object
 {
     //likely used for cards and stuff
     public Buffs buffs;

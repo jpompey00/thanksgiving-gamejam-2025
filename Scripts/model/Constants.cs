@@ -9,6 +9,13 @@ public static class Constants
     public const string SHOT_COOLDOWN = "shotCooldown";
     public const string SHOT_SIZE = "shotSize";
 
+
+    public const string HEALTH_TEXT = "health";
+    public const string SPEED_TEXT = "speed";
+    public const string DAMAGE_TEXT = "damage";
+    public const string SHOT_COOLDOWN_TEXT = "shot cooldown";
+    public const string SHOT_SIZE_TEXT = "shot size";
+    
     public static List<String> statList = new List<string>(){HEALTH, SPEED, DAMAGE, SHOT_COOLDOWN};
  
 
