@@ -58,7 +58,7 @@ public class Player : KinematicBody2D
 
 	public void setUpPlayer()
 	{
-		baseMaxHp = 200;
+		baseMaxHp = 150;
 		maxHp = baseMaxHp;
 		currentHp = baseMaxHp;
 		originalHp = baseMaxHp;

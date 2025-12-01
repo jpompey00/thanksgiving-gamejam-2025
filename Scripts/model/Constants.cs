@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Godot;
 
 public static class Constants
 {
@@ -54,14 +55,20 @@ public static class Constants
         string result = "the Standard";
 
         // Prioritize different aspects
+        //  if (health >= 300f) result = "the Durable";
+       
+
         if (segments >= 7)  result = "the Long";
 
         if (damageAmount >= 20) result = "the Damaging";
 
         if (movementInterval < 1f) result = "the Fast";
-
-        if (health >= 300f) result = "the Durable";
         
+        if(segments <= 2) result = "the Short";
+
+        if(Math.Round(GD.Randf()* 8) % 8 == 0) result = "the Stupid";
+       
+
         return result;
     }
 

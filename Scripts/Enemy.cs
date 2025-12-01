@@ -186,7 +186,7 @@ public class Enemy : Node2D
             {
                 // shootProjectile();
 				isProjectileOnCooldown = true;
-				projectileTimer.Start(1.5f);
+				projectileTimer.Start(1f);
 				isFirstProjectile = false;
             }
 		

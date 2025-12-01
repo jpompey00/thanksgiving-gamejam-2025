@@ -29,7 +29,7 @@ public class GameManager : Node
     Timer enemySpawnTimer = new Timer();
 
     // RandomNumberGenerator rng = new RandomNumberGenerator();
-    
+    float enemySpawnTime = 2f;
 
     [Signal]
     public delegate void lowerEnemyHp(float damage);
@@ -216,8 +216,11 @@ public class GameManager : Node
         projectileCooldownTime = 2 + (movementInterval <= 2 ? (0-movementInterval) : 0); 
         projectileSpeedMin = (float) GD.RandRange(10,20);
         projectileSpeedMax = (float) GD.RandRange(projectileSpeedMin+1, projectileSpeedMin + 3);
-        damageAmount = (int)Mathf.Round((5 + level * 2f) * 
-            Mathf.Clamp(1f + ((projectileCooldownTime - 1f) * 0.4f), 0.7f, 1.5f) * Mathf.Clamp(1f + ((2f - movementInterval) * 0.25f), 0.7f, 1.3f));
+
+        // damageAmount = (int)Mathf.Round( 5 + Mathf.Pow(1.15f, level) * Mathf.Clamp(1f + ((projectileCooldownTime - 1f) * 0.4f), 0.7f, 1.5f) * Mathf.Clamp(1f + ((2f - movementInterval) * 0.25f), 0.7f, 1.3f));
+            
+        damageAmount = Mathf.RoundToInt(5f * Mathf.Pow(1.25f, level) * Mathf.Clamp(1f + ((projectileCooldownTime - 1f) * 0.4f), 0.7f, 1.5f) * Mathf.Clamp(1f + ((2f - movementInterval) * 0.25f), 0.7f, 1.3f));
+
 
        enemy.instantiationParams(segments, null, health, movementInterval, 
         shootingStyle, damageAmount, 
@@ -272,7 +275,9 @@ public class GameManager : Node
         //update crosshair
         crosshair.setScale(new Vector2(player.shotSize, player.shotSize));
         player.restoreHp();
-        enemySpawnTimer.Start(2f);
+        if(level == 10) enemySpawnTime -= 1;
+        if(level == 20) enemySpawnTime -= (float).5;
+        enemySpawnTimer.Start(enemySpawnTime);
     }
     public void giveUpgrade(Upgrades upgrades)
     {
